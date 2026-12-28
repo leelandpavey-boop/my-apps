@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Drum box</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Drum box">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body><main>
+<a id="apps" href="../" hidden>‹ My apps</a>
+<h1>Drum box</h1>
+
+<div class="pick"><label>Groove<select id="groove"></select></label><label>Drum kit<select id="kit"></select></label></div>
+<p class="soft" id="about"></p>
+
+<section class="machine" aria-label="Beat editor">
+  <div class="tabs" id="parts" role="group" aria-label="Part to edit"></div>
+  <div id="grid"></div>
+  <div class="voice"><b id="vname"></b><label>Level<input type="range" id="level" min="0" max="100"></label><button id="clear">Clear</button></div>
+  <div id="pads" role="group"></div>
+  <p class="small hint">Tap a drum’s name to pick it, then tap the steps. Tap again for loud, soft, then off.</p>
+</section>
+
+<div class="feel">
+  <div><label for="bpm">Tempo</label><b id="bpmv"></b><input type="range" id="bpm" min="50" max="180"><button id="tap">Tap</button></div>
+  <div id="swingrow"><label for="swing">Swing</label><b id="swingv"></b><input type="range" id="swing" min="50" max="75"></div>
+</div>
+
+<h2>Your song</h2>
+<p class="soft">Line up the sections to match your song. Each fill leads into the next one.</p>
+<ol id="sections"></ol>
+<button class="add" id="add">Add a section</button>
+<div class="checks"><label><input type="checkbox" id="count"> Count me in for one bar</label><label><input type="checkbox" id="end"> Finish on a big hit</label></div>
+<p id="total"></p>
+
+<h2>Keep it</h2>
+<form id="saveform"><label>Song name<input id="name" maxlength="60" autocomplete="off" placeholder="My song"></label><button>Save</button></form>
+<ul id="saved"></ul>
+<div class="files"><button id="wavsong">Get the song as audio</button><button id="wavloop">Get this part as a loop</button></div>
+<p class="small soft">You get WAV files, ready for GarageBand, Logic or any recording app.</p>
+<p id="msg" role="status"></p>
+</main>
+<div class="bar"><div><button id="loop"></button><button id="song"></button><p id="where" class="small"></p></div></div>
+<script src="kits.js"></script><script src="grooves.js"></script><script src="app.js"></script><script>
+try { document.getElementById('apps').hidden = !sessionStorage.getItem('from-my-apps'); } catch {}
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body></html>
