@@ -186,10 +186,15 @@ function render() {
 }
 function changeKey(key, mode) {
   const was = S.mode; S.key = key; S.mode = mode;
-  if (was !== mode) { stop(); S.draft = []; S.deg = 0; }
+  if (was !== mode) {
+    // The draft's numerals belong to the old mode, so it can't carry on. A main pattern keeps playing, in the new mode.
+    if (playing === 'draft') stop();
+    S.draft = []; S.deg = 0; step = 0;
+  }
   if (!S.anyKey) q = null;
   render();
-  if (playing) { clearTimeout(timer); tick(); } else if (S.tab === 'chords') sound(ch(T.numerals(S.mode, S.sevenths)[S.deg]));
+  if (playing) { clearTimeout(timer); tick(); } else if (S.tab === 'chords') ACT.chord();
+  else if (S.tab === 'patterns') sound(ch(current().seq[0]));
 }
 $('#key').addEventListener('change', e => changeKey(e.target.value, S.mode));
 for (const m of ['major', 'minor']) $('#mode-' + m).addEventListener('click', () => { if (S.mode !== m) changeKey(T.sameTonic(S.key, m), m); });
