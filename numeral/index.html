@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Numeral chords</title>
+<meta name="claude:search" content="A phone app for learning Roman numeral chords. Pick a key, tap a numeral to hear the chord and see its notes on a piano, play common chord progressions or build one, and take quick quizzes including ear training. A large colored panel changes between blue, yellow and red with the chord's job. Also known as a music theory trainer or chord progression player.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Numeral">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Bodoni:wght@600&family=Figtree:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1>Numeral</h1>
+<label class="sr" for="key">Key</label><select id="key"></select>
+<div class="seg" role="group" aria-label="Mode"><button id="mode-major">major</button><button id="mode-minor">minor</button></div></header>
+<main id="main">
+<section id="stage"></section>
+<div id="panel"></div>
+</main>
+<nav aria-label="Sections"><button data-tab="chords">Chords</button><button data-tab="patterns">Patterns</button><button data-tab="practice">Practice</button></nav>
+<script src="theory.js"></script><script src="app.js"></script>
+</body></html>
