@@ -1,5 +1,5 @@
 // Fresh copy when online, saved copy when not.
-const C = 'home-v2', FILES = ['./', 'index.html', 'apps.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png', 'icons/plan.png'];
+const C = 'home-v3', FILES = ['./', 'index.html', 'apps.js', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(FILES)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('home-') && k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
