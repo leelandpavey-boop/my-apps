@@ -19,8 +19,8 @@ span{min-width:0}b{display:block;font-size:24px;line-height:1.15;margin-bottom:4
 <script src="apps.js"></script><script>
 for (const app of APPS) {
   const a = document.createElement('a'), img = new Image(), text = document.createElement('span'), name = document.createElement('b');
-  a.href = app.folder + '/'; a.style.background = app.color;
-  img.src = app.folder + '/icon-180.png'; img.alt = '';
+  a.href = app.url || app.folder + '/'; if (app.url) { a.target = '_blank'; a.rel = 'noopener'; } a.style.background = app.color;
+  img.src = app.icon || app.folder + '/icon-180.png'; img.alt = '';
   name.textContent = app.name; text.append(name, app.about); a.append(img, text);
   document.getElementById('apps').append(a);
 }
