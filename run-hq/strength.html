@@ -1,0 +1,737 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="static-api.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Run HQ">
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strength · RUN HQ</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: dark;
+    --navy: #0b1a33; --navy-2: #10244a; --navy-3: #1a3366; --deep: #07122a; --line: rgba(255, 255, 255, .12);
+    --ink: #f4f1e8; --ink-2: #b9c3d9; --ink-3: #7c89a8;
+    --orange: #ff6a1a; --yellow: #ffd23f; --green: #3ddc84; --cyan: #4fd8ff; --violet: #b99bff; --red: #ff4d4d;
+    --display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+    --body: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font: 500 16px/1.4 var(--body); color: var(--ink); letter-spacing: .01em;
+    background:
+      radial-gradient(ellipse 60% 50% at 90% 0%, rgba(255, 106, 26, .18), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 0% 30%, rgba(61, 220, 132, .07), transparent 60%),
+      repeating-linear-gradient(-45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 14px),
+      var(--navy);
+    min-height: 100vh;
+  }
+  [hidden] { display: none !important; }
+  a { color: var(--yellow); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  button { font-family: var(--body); }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) 20px calc(40px + env(safe-area-inset-bottom, 0px)); }
+
+  .strip { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; font-weight: 600; letter-spacing: .22em; text-transform: uppercase; font-size: 13px; color: var(--ink-2); padding-bottom: 0; }
+  .strip b { color: var(--yellow); font-weight: 600; }
+
+  .hero { display: grid; grid-template-columns: auto 1fr; gap: 10px 44px; align-items: end; padding: 26px 0 24px; }
+  .count { text-align: center; }
+  .count .n { font: 400 clamp(150px, 22vw, 290px)/0.82 var(--display); color: var(--orange); text-shadow: 6px 6px 0 rgba(0, 0, 0, .35); display: block; }
+  .count .u { font: 400 30px/1 var(--display); letter-spacing: .32em; color: var(--yellow); margin-top: 14px; display: block; padding-left: .32em; }
+  .race .kicker { font-weight: 700; letter-spacing: .3em; color: var(--orange); font-size: 15px; text-transform: uppercase; }
+  .race h1 { margin: 4px 0 6px; font: 400 clamp(52px, 8vw, 108px)/0.92 var(--display); text-transform: uppercase; }
+  .race h1 em { font-style: normal; color: var(--yellow); }
+  .race .date { font: 400 26px/1.1 var(--display); color: var(--yellow); letter-spacing: .08em; text-transform: uppercase; }
+  .race .date span { color: var(--ink-2); }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 22px; }
+  .stat { border: 2px solid var(--line); border-top: 5px solid var(--orange); background: rgba(16, 36, 74, .75); padding: 10px 12px 12px; }
+  .stat:nth-child(2) { border-top-color: var(--green); } .stat:nth-child(3) { border-top-color: var(--yellow); } .stat:nth-child(4) { border-top-color: var(--cyan); }
+  .stat .k { font-weight: 700; letter-spacing: .18em; font-size: 12px; color: var(--ink-3); text-transform: uppercase; }
+  .stat .v { font: 400 44px/1.05 var(--display); margin-top: 4px; }
+  .stat .v small { font: 600 16px var(--body); color: var(--ink-2); margin-left: 4px; letter-spacing: .06em; }
+  .stat .s { color: var(--ink-2); font-size: 14px; }
+
+  .call { border-left: 6px solid var(--orange); background: linear-gradient(90deg, rgba(255, 106, 26, .16), rgba(255, 106, 26, .03)); padding: 14px 18px; font-size: 20px; line-height: 1.35; margin-bottom: 16px; }
+  .call b { color: var(--yellow); font-weight: 700; }
+
+  .panel { background: rgba(16, 36, 74, .72); border: 2px solid var(--line); padding: 16px 18px; position: relative; margin-bottom: 16px; }
+  .panel h2 { margin: 0; font: 400 30px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; }
+  .panel h2 em { font-style: normal; color: var(--orange); }
+  .panel .sub { color: var(--ink-2); font-size: 15px; margin: 4px 0 10px; }
+  .grid { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; }
+  .grid > .panel { margin-bottom: 16px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--ink-2); font-size: 14.5px; margin-bottom: 6px; align-items: center; }
+  .legend i { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -1px; }
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { font-family: var(--body); }
+  .chart [data-tip] { cursor: default; }
+  .tip { position: absolute; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); white-space: nowrap; background: var(--deep); border: 2px solid var(--orange); padding: 5px 10px; font-size: 15px; z-index: 4; }
+  .tip b { color: var(--yellow); font-weight: 600; }
+
+  .seg-btns { display: inline-flex; gap: 0; border: 2px solid var(--line); }
+  .seg-btns button { background: transparent; color: var(--ink-2); border: 0; padding: 5px 12px; font: 600 14px var(--body); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; }
+  .seg-btns button[aria-pressed="true"] { background: var(--orange); color: #111; }
+  .seg-btns button:disabled { opacity: .3; cursor: default; }
+  .seg-btns button:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 6px 0 10px; }
+
+  /* week planner */
+  .weekhead { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 14px 0 8px; }
+  .weekhead b { font: 400 22px/1 var(--display); letter-spacing: .06em; text-transform: uppercase; }
+  .weekhead b span { color: var(--orange); }
+  .weekhead small { color: var(--ink-3); font-size: 13.5px; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; }
+  .week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; }
+  .day { background: rgba(7, 18, 42, .7); border: 2px solid var(--line); padding: 8px 9px 10px; min-height: 172px; display: flex; flex-direction: column; gap: 6px; position: relative; }
+  .day.today { border-color: var(--yellow); box-shadow: 0 0 0 2px rgba(255, 210, 63, .25), 6px 6px 0 rgba(0,0,0,.3); }
+  .day.today::before { content: "TODAY"; position: absolute; top: -11px; right: 8px; background: var(--yellow); color: #111; font: 700 11px var(--body); letter-spacing: .18em; padding: 1px 6px; }
+  .day.past { opacity: .6; }
+  .day .dn { display: flex; align-items: baseline; gap: 6px; }
+  .day .dn b { font: 400 26px/1 var(--display); letter-spacing: .04em; }
+  .day .dn span { color: var(--ink-3); font-weight: 700; letter-spacing: .14em; font-size: 13px; }
+  .run { font-weight: 700; font-size: 14.5px; line-height: 1.2; border-left: 4px solid var(--ink-3); padding-left: 7px; text-transform: uppercase; letter-spacing: .05em; }
+  .run small { display: block; font-weight: 500; color: var(--ink-2); letter-spacing: .02em; text-transform: none; font-size: 13.5px; }
+  .run.easy { border-color: #5b8def; } .run.quality { border-color: var(--violet); } .run.long { border-color: var(--cyan); } .run.race { border-color: var(--red); color: var(--red); }
+  .run.rest { color: var(--ink-3); border-color: rgba(255,255,255,.15); }
+  .slots { display: flex; flex-direction: column; gap: 5px; margin-top: auto; }
+  .badge { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; border: 0; padding: 4px 7px; font: 700 12.5px/1.15 var(--body); letter-spacing: .1em; text-transform: uppercase; color: #0b1a33; }
+  .badge .l { font: 400 16px/1 var(--display); letter-spacing: 0; }
+  .badge.A { background: var(--orange); } .badge.B { background: var(--green); } .badge.M { background: var(--cyan); } .badge.W { background: var(--yellow); }
+  button.badge { cursor: pointer; }
+  button.badge::after { content: ""; margin-left: auto; width: 14px; height: 14px; border: 2px solid rgba(11, 26, 51, .7); flex: none; }
+  button.badge[aria-pressed="true"]::after { content: "✓"; display: grid; place-items: center; background: #0b1a33; color: var(--yellow); font-size: 11px; line-height: 1; }
+  button.badge:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .day .why { font-size: 13px; color: var(--ink-2); line-height: 1.25; }
+  @media (max-width: 860px) {
+    .week { grid-template-columns: 1fr; gap: 6px; }
+    .day { min-height: 0; display: grid; grid-template-columns: 74px 1fr minmax(118px, auto); gap: 4px 10px; align-items: center; padding: 8px 10px; }
+    .day .dn { grid-column: 1; grid-row: 1 / 3; flex-direction: column; gap: 0; }
+    .run { grid-column: 2; grid-row: 1; } .day .why { grid-column: 2; grid-row: 2; }
+    .slots { grid-column: 3; grid-row: 1 / 3; margin: 0; }
+  }
+
+  /* wall sits */
+  .ladder { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 6px; margin-top: 12px; }
+  .rung { border: 2px solid var(--line); border-left: 5px solid var(--ink-3); padding: 5px 8px; background: rgba(7, 18, 42, .55); }
+  .rung b { display: block; font: 400 19px/1.1 var(--display); letter-spacing: .03em; }
+  .rung span { color: var(--ink-3); font-size: 13px; letter-spacing: .06em; }
+  .rung.bw { border-left-color: var(--yellow); } .rung.kg { border-left-color: var(--orange); } .rung.tp { border-left-color: var(--cyan); }
+  .rung.cur { border-color: var(--yellow); background: rgba(255, 210, 63, .1); }
+  .rung.cur span::after { content: " · NOW"; color: var(--yellow); font-weight: 700; }
+  .form-wrap { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .timer { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: center; border-top: 2px solid var(--line); padding-top: 12px; }
+  .timer svg { width: 170px; height: 170px; display: block; }
+  .timer .ph { font: 700 13px var(--body); letter-spacing: .24em; color: var(--ink-3); text-transform: uppercase; }
+  .timer .proto { font: 400 26px/1.1 var(--display); color: var(--yellow); letter-spacing: .04em; margin: 2px 0 8px; }
+  .timer .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .timer .btns button { background: var(--navy-3); color: var(--ink); border: 0; padding: 7px 14px; font: 700 14px var(--body); letter-spacing: .16em; cursor: pointer; }
+  .timer .btns button.go { background: var(--orange); color: #111; }
+  .timer .btns button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 2px; }
+  .timer .hint { color: var(--ink-3); font-size: 13.5px; margin-top: 8px; }
+
+  /* sessions */
+  .sessions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 16px; }
+  .sess { border: 2px solid var(--line); background: rgba(7, 18, 42, .55); }
+  .sess-head { display: flex; gap: 12px; align-items: center; padding: 10px 14px; color: #0b1a33; }
+  .sess-head .L { font: 400 46px/0.9 var(--display); }
+  .sess-head h3 { margin: 0; font: 400 24px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; }
+  .sess-head p { margin: 2px 0 0; font-weight: 600; font-size: 14px; line-height: 1.25; }
+  .sess.A .sess-head { background: var(--orange); } .sess.B .sess-head { background: var(--green); } .sess.M .sess-head { background: var(--cyan); } .sess.W .sess-head { background: var(--yellow); }
+  .ex { display: grid; grid-template-columns: 34px 64px 1fr; gap: 10px; padding: 11px 14px; border-top: 2px solid var(--line); align-items: start; }
+  .ex:first-of-type { border-top: 0; }
+  .ex .no { font: 400 30px/1 var(--display); color: var(--ink-3); }
+  .ex .pic { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; }
+  .ex .pic svg { width: 50px; height: 50px; }
+  .sess.A .pic { background: rgba(255, 106, 26, .16); color: var(--orange); } .sess.B .pic { background: rgba(61, 220, 132, .14); color: var(--green); }
+  .sess.M .pic { background: rgba(79, 216, 255, .14); color: var(--cyan); } .sess.W .pic { background: rgba(255, 210, 63, .14); color: var(--yellow); }
+  .ex .nm { font-weight: 700; font-size: 17px; letter-spacing: .03em; text-transform: uppercase; line-height: 1.15; }
+  .ex .dose { display: inline-block; font: 400 21px/1.1 var(--display); color: var(--yellow); letter-spacing: .03em; margin: 3px 0 2px; }
+  .ex .new { display: inline-block; font: 700 11px var(--body); letter-spacing: .16em; background: var(--yellow); color: #111; padding: 0 6px; margin-left: 6px; vertical-align: 3px; }
+  .ex .cue { color: var(--ink-2); font-size: 14.5px; line-height: 1.35; }
+  .ex .tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+  .ex .tags span { font: 700 11px var(--body); letter-spacing: .12em; text-transform: uppercase; border: 1.5px solid var(--line); color: var(--ink-2); padding: 0 6px; }
+
+  /* muscle matrix */
+  .matrix { width: 100%; border-collapse: collapse; }
+  .matrix th { font: 700 11.5px var(--body); letter-spacing: .12em; color: var(--ink-3); text-transform: uppercase; padding: 0 2px 6px; vertical-align: bottom; }
+  .matrix th.ic { width: 44px; } .matrix th.ic svg { width: 34px; height: 34px; display: block; margin: 0 auto; }
+  .matrix td { padding: 3px 2px; text-align: center; border-top: 1px solid var(--line); }
+  .matrix td.m { text-align: left; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; white-space: nowrap; padding-right: 8px; }
+  .matrix td .cell { width: 26px; height: 26px; margin: 0 auto; }
+  .matrix td .cell.on { box-shadow: 0 0 0 2px var(--navy) inset; }
+  .matrix td.tot { font: 400 20px var(--display); color: var(--yellow); text-align: right; padding-left: 8px; }
+  .matrix td .bar { height: 8px; background: var(--yellow); }
+  .matrix-wrap { overflow-x: auto; }
+
+  /* rules */
+  .rules { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
+  .rules li { display: grid; grid-template-columns: 64px 1fr; gap: 12px; padding: 10px 0; border-top: 2px solid var(--line); align-items: start; }
+  .rules li:first-child { border-top: 0; }
+  .rules .n { font: 400 46px/0.9 var(--display); color: var(--orange); }
+  .rules li:nth-child(even) .n { color: var(--yellow); }
+  .rules b { display: block; font-weight: 700; font-size: 17px; letter-spacing: .06em; text-transform: uppercase; }
+  .rules span { color: var(--ink-2); font-size: 15px; }
+
+  /* evidence */
+  .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .fact { border-top: 5px solid var(--orange); background: rgba(7, 18, 42, .55); padding: 12px 14px; }
+  .fact:nth-child(2) { border-top-color: var(--yellow); } .fact:nth-child(3) { border-top-color: var(--green); } .fact:nth-child(4) { border-top-color: var(--cyan); }
+  .fact .big { font: 400 54px/1 var(--display); }
+  .fact:nth-child(1) .big { color: var(--orange); } .fact:nth-child(2) .big { color: var(--yellow); } .fact:nth-child(3) .big { color: var(--green); } .fact:nth-child(4) .big { color: var(--cyan); }
+  .fact .lbl { font-weight: 700; letter-spacing: .12em; text-transform: uppercase; font-size: 13px; margin: 4px 0; }
+  .fact p { margin: 0; color: var(--ink-2); font-size: 14.5px; }
+  .fact cite { display: block; color: var(--ink-3); font-style: normal; font-size: 13px; margin-top: 6px; }
+  .foot { color: var(--ink-3); font-size: 14px; margin-top: 18px; line-height: 1.5; }
+  .fatal { padding: 80px 20px; text-align: center; color: var(--ink-2); font-size: 18px; }
+
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .count { text-align: left; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .grid { grid-template-columns: minmax(0, 1fr); }
+    .facts { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (max-width: 520px) {
+    .facts { grid-template-columns: 1fr; }
+    .timer { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+    .timer .btns { justify-content: center; }
+    .call { font-size: 18px; }
+    .matrix th { padding: 0 0 6px; } .matrix th.ic { width: 22px; } .matrix th.ic svg { width: 21px; height: 21px; }
+    .matrix td { padding: 2px 0; } .matrix td .cell { width: 17px; height: 17px; }
+    .matrix td.m { font-size: 11.5px; white-space: normal; letter-spacing: .02em; padding-right: 4px; line-height: 1.1; }
+    .panel { padding: 14px 12px; }
+    .matrix .barcol { display: none; } .matrix td.tot { font-size: 17px; padding-left: 4px; }
+    .ex { grid-template-columns: 52px 1fr; } .ex .no { display: none; } .ex .pic { width: 52px; height: 52px; } .ex .pic svg { width: 40px; height: 40px; }
+  }
+</style>
+<meta name="theme-color" content="#0b1a33">
+</head>
+<body>
+<script src="nav.js"></script>
+<div class="wrap">
+  <div class="strip"><span>Strength · <b id="strip-phase"></b></span></div>
+
+  <section class="hero">
+    <div class="count"><span class="n" id="weeks"></span><span class="u">Weeks to go</span></div>
+    <div class="race">
+      <div class="kicker" id="kicker"></div>
+      <h1>Strong to the <em>finish</em></h1>
+      <div class="date">Tokyo Marathon · <span>Sun 7 Mar 2027</span></div>
+      <div class="stats" id="stats"></div>
+    </div>
+  </section>
+
+  <div class="call" id="call"></div>
+
+  <section class="panel">
+    <h2>The <em>plan</em> to race day</h2>
+    <div class="sub">Minutes of strength work per week: gym sessions and wall sits. It builds, then tapers into Tokyo.</div>
+    <div class="legend" id="vol-legend"></div>
+    <div class="chart" id="vol"></div>
+  </section>
+
+  <section class="panel">
+    <h2>Your <em>week</em>, strength slotted in</h2>
+    <div class="sub" id="week-sub"></div>
+    <div class="toolbar">
+      <div class="seg-btns" role="group" aria-label="Week"><button id="wk-prev" aria-label="Earlier week">◀</button><button id="wk-now">This week</button><button id="wk-next" aria-label="Later week">▶</button></div>
+      <div class="legend" style="margin:0">
+        <span><i style="background:var(--orange)"></i>A · Heavy legs</span><span><i style="background:var(--green)"></i>B · Hips, core &amp; feet</span>
+        <span><i style="background:var(--cyan)"></i>M · Maintenance</span><span><i style="background:var(--yellow)"></i>W · Wall sits</span>
+      </div>
+    </div>
+    <div id="weeks-out"></div>
+    <div class="sub" style="margin-top:10px">Tap a session you've done to tick it off. Ticks are saved in this browser.</div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>Wall sit <em>ladder</em></h2>
+      <div class="sub" id="wall-sub"></div>
+      <div class="legend"><span><i style="background:var(--yellow)"></i>Bodyweight, building</span><span><i style="background:var(--orange)"></i>Holding a weight</span><span><i style="background:var(--cyan)"></i>Taper</span></div>
+      <div class="chart" id="wall"></div>
+      <div class="ladder" id="ladder"></div>
+    </section>
+    <section class="panel">
+      <h2>Wall sit <em>form</em></h2>
+      <div class="sub">Four checkpoints for every hold, plus a timer that runs this week's sets</div>
+      <div class="form-wrap">
+        <div id="form-pic"></div>
+        <div class="timer" id="timer"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>The <em>sessions</em></h2>
+    <div class="toolbar"><div class="seg-btns" role="group" aria-label="Phase" id="phase-btns"></div><div class="sub" id="sess-when" style="margin:0"></div></div>
+    <div class="sessions" id="sessions"></div>
+  </section>
+
+  <div class="grid">
+    <section class="panel">
+      <h2>What it <em>builds</em></h2>
+      <div class="sub" id="matrix-sub"></div>
+      <div class="matrix-wrap"><table class="matrix" id="matrix"></table></div>
+    </section>
+    <section class="panel">
+      <h2>The <em>rules</em></h2>
+      <div class="sub">How strength fits around running without hurting it</div>
+      <ol class="rules" id="rules"></ol>
+    </section>
+  </div>
+
+  <section class="panel">
+    <h2>Why it <em>works</em></h2>
+    <div class="sub">The research behind each part of the plan</div>
+    <div class="facts" id="facts"></div>
+  </section>
+
+  <p class="foot" id="foot"></p>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s = "") => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+
+const RACE = "2027-03-07";
+const PHASES = [
+  { key: "build", from: "2026-12-21", to: "2027-01-17", name: "Build strength", short: "Build", f: "2× a week", freq: 2, c: "var(--orange)" },
+  { key: "power", from: "2027-01-18", to: "2027-02-14", name: "Strength + spring", short: "Spring", f: "2× a week + hops", freq: 2, c: "var(--yellow)" },
+  { key: "maint", from: "2027-02-15", to: "2027-02-28", name: "Maintain", short: "Maintain", f: "1× a week, half volume", freq: 1, c: "var(--cyan)" },
+  { key: "race", from: "2027-03-01", to: "2027-03-07", name: "Race week", short: "Race wk", f: "wall sits Monday only", freq: 0, c: "var(--violet)" },
+  { key: "recover", from: "2027-03-08", to: "2027-03-21", name: "Recover", short: "Recover", f: "none for 7–10 days", freq: 0, c: "var(--ink-3)" },
+];
+// Monday, sets, seconds, extra load, wall-sit days that week
+const WALL = [
+  ["2026-12-21", 3, 40, "", 4], ["2026-12-28", 3, 45, "", 4], ["2027-01-04", 4, 45, "", 4], ["2027-01-11", 5, 45, "", 4],
+  ["2027-01-18", 5, 45, "+5 kg", 4], ["2027-01-25", 5, 45, "+10 kg", 4], ["2027-02-01", 5, 45, "+10 kg", 4], ["2027-02-08", 5, 45, "+10 kg", 3],
+  ["2027-02-15", 3, 45, "", 3], ["2027-02-22", 3, 45, "", 2], ["2027-03-01", 2, 30, "", 1],
+];
+const SESS_MIN = { A: 30, B: 25, M: 20 };
+
+const D = (s) => new Date(s + "T12:00:00");
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const add = (s, n) => { const d = D(s); d.setDate(d.getDate() + n); return ymd(d); };
+const monday = (s) => add(s, -((D(s).getDay() + 6) % 7));
+const today = () => ymd(new Date());
+const fmt = (s, o = { day: "numeric", month: "short" }) => D(s).toLocaleDateString("en-GB", o);
+const phaseOf = (s) => PHASES.find((p) => s >= p.from && s <= p.to) ?? (s < PHASES[0].from ? PHASES[0] : null);
+const wallOf = (s) => { const m = monday(s); return WALL.find((w) => w[0] === m) ?? (m < WALL[0][0] ? WALL[0] : null); };
+const wallTxt = (w) => (w ? `${w[1]} × ${w[2]} s${w[3] ? " " + w[3] : ""}` : "—");
+const wallKind = (w) => (w[3] ? "kg" : w[0] >= "2027-02-15" ? "tp" : "bw");
+
+// Pictograms (60×60, stroke = currentColor)
+const ICON = {
+  wall: `<path d="M10 6v48M6 54h48"/><circle cx="17" cy="13" r="4.5"/><path d="M14 19v15h17v18h7M14 25l12 8"/>`,
+  split: `<rect x="40" y="34" width="16" height="6" rx="1"/><path d="M4 54h52"/><circle cx="24" cy="10" r="4.5"/><path d="M24 16v18M24 34l-8 9v11M24 34l12 10 8-7M24 21l-6 10M24 21l6 10"/>`,
+  rdl: `<path d="M4 54h52"/><circle cx="12" cy="22" r="4.5"/><path d="M17 24h16M33 24l18-4M33 24l-1 30M20 25v12"/><path d="M17 37h6" stroke-width="4"/>`,
+  calfbent: `<rect x="10" y="48" width="34" height="6" rx="1"/><circle cx="28" cy="8" r="4.5"/><path d="M28 14v18M28 32l6 8-4 8M28 20l-6 10M28 20l6 10"/><path d="M48 44v-10m-3 3 3-3 3 3"/>`,
+  calfstraight: `<rect x="10" y="48" width="34" height="6" rx="1"/><circle cx="26" cy="7" r="4.5"/><path d="M26 13v18M26 31v17M26 19l-6 9M26 19l6 9"/><path d="M48 44v-10m-3 3 3-3 3 3"/>`,
+  step: `<rect x="32" y="38" width="22" height="16" rx="1"/><path d="M4 54h28"/><circle cx="24" cy="8" r="4.5"/><path d="M24 14v16M24 30l14 2v6M24 30l-6 10 2 8M24 19l-7 9M24 19l8 6"/>`,
+  bridge: `<path d="M4 54h52"/><circle cx="9" cy="48" r="4.5"/><path d="M14 50l14-12 10 4v12M28 38l18-8M16 48l10 6"/>`,
+  side: `<path d="M4 54h52"/><circle cx="12" cy="30" r="4.5"/><path d="M14 36l40 16M14 36v18h8M28 41l4-14"/>`,
+  deadbug: `<path d="M4 54h52"/><circle cx="12" cy="46" r="4.5"/><path d="M17 46h18M35 46l6-12 8 2M35 46l14-4M20 46l-4-16M24 46l8-14"/>`,
+  pogo: `<path d="M4 56h52"/><circle cx="30" cy="8" r="4.5"/><path d="M30 14v18M30 32l-3 14M30 32l3 14M30 19l-6 9M30 19l6 9M18 52l4-4M42 52l-4-4"/><path d="M14 40h4M42 40h4" stroke-dasharray="2 3"/>`,
+};
+const icon = (k, sw = 2.6) => `<svg viewBox="0 0 60 60" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+
+const MUSCLES = ["Quads", "Glutes", "Hamstrings", "Hip stabilisers", "Core", "Soleus", "Achilles & calf", "Knee tendon"];
+const EX = {
+  split: { icon: "split", name: "Rear-foot-elevated split squat", mus: ["Quads", "Glutes", "Hip stabilisers"], cue: "Back foot on a bench, 3 s down, drive up through the front heel. Add dumbbells when the last rep feels easy. Running is a single-leg sport; this builds it.", dose: { build: "3 × 6–8 / leg", power: "3 × 5 / leg, heavier", maint: "2 × 6 / leg" } },
+  rdl: { icon: "rdl", name: "Single-leg Romanian deadlift", mus: ["Hamstrings", "Glutes", "Hip stabilisers"], cue: "Soft knee, hinge at the hip until your torso is near level, hips square. Hamstrings and glutes, plus the hip control that stops the knee caving in.", dose: { build: "3 × 8 / leg", power: "3 × 6 / leg, heavier", maint: "2 × 6 / leg" } },
+  calfbent: { icon: "calfbent", name: "Bent-knee calf raise", mus: ["Soleus"], cue: "Knees bent about 30°, rise slowly, 2 s down. Hold a weight once 12 is easy. The soleus does more work than any other muscle in running.", dose: { build: "3 × 12 / leg", power: "3 × 8 / leg, weighted", maint: "2 × 10 / leg" } },
+  wall: { icon: "wall", name: "Wall sit", mus: ["Quads", "Knee tendon"], cue: "Thighs level, knees over ankles, back flat on the wall. Effort about 7/10, pain no more than 2/10. 2 min rest between holds.", dose: "wall" },
+  pogo: { icon: "pogo", name: "Pogo hops", mus: ["Achilles & calf", "Soleus"], cue: "Stiff ankles, quick light contacts, knees almost straight. Stop a set as soon as contacts get slow. Builds the spring that saves energy late in the race.", dose: { power: "3 × 20 s" }, isNew: true },
+  step: { icon: "step", name: "Step-up with knee drive", mus: ["Quads", "Glutes"], cue: "Box at knee height. Push through the top foot only and drive the other knee up. Control the way down.", dose: { build: "3 × 8 / leg", power: "3 × 8 / leg, faster up" } },
+  bridge: { icon: "bridge", name: "Single-leg glute bridge", mus: ["Glutes", "Hamstrings"], cue: "One foot down, other leg straight. Lift hips level, hold 2 s at the top. No arching through the lower back.", dose: { build: "3 × 12 / leg", power: "3 × 10 / leg, 3 s hold" } },
+  side: { icon: "side", name: "Side plank with leg lift", mus: ["Hip stabilisers", "Core"], cue: "Straight line from head to heel, lift the top leg slowly. Works the hip muscles that keep your pelvis level when one foot is on the ground.", dose: { build: "3 × 30 s / side", power: "3 × 40 s / side", maint: "2 × 30 s / side" } },
+  deadbug: { icon: "deadbug", name: "Dead bug", mus: ["Core"], cue: "Lower back pressed to the floor, extend the opposite arm and leg slowly, breathe out as you reach.", dose: { build: "3 × 10 / side", power: "3 × 10 / side" } },
+  calfstraight: { icon: "calfstraight", name: "Straight-knee calf raise off a step", mus: ["Achilles & calf"], cue: "Up on two feet, down slowly on one over 3 s, heel below the step. Builds the Achilles for the mileage ahead.", dose: { build: "3 × 15 / leg", power: "3 × 12 / leg, weighted" } },
+};
+const SESS = {
+  A: { name: "Heavy legs", c: "var(--orange)", when: "Quality-run day, after the run (ideally 3+ h later) · ~30 min", ex: { build: ["split", "rdl", "calfbent", "wall"], power: ["split", "rdl", "calfbent", "wall"] } },
+  B: { name: "Hips, core & feet", c: "var(--green)", when: "Easy or rest day, two days clear of A · ~25 min", ex: { build: ["step", "bridge", "side", "deadbug", "calfstraight", "wall"], power: ["pogo", "step", "bridge", "side", "calfstraight", "wall"] } },
+  M: { name: "Maintenance", c: "var(--cyan)", when: "Once a week, early in the week · ~20 min · same weights, fewer sets", ex: { maint: ["split", "rdl", "calfbent", "side", "wall"] } },
+  W: { name: "Race-week holds", c: "var(--yellow)", when: "Monday only, then just mobility · nothing in the last 4 days", ex: { race: ["wall"] } },
+};
+const BADGE_LBL = { A: "Heavy legs", B: "Hips & core", M: "Maintain", W: "Wall sits" };
+
+let plan = [], connected = false, logged = [], weekOff = 0, phaseSel = null;
+
+// ---------- the week, from TrainingPeaks where it has the days, else the usual weekday pattern ----------
+function weekDays(mon) {
+  const by = new Map(), pattern = new Map();
+  for (const it of plan) {
+    if (it.date === RACE) { by.set(it.date, { ...it, cls: "race" }); continue; }
+    const prev = by.get(it.date);
+    if (!prev || prev.cls === "rest") by.set(it.date, it);
+    if (["easy", "quality", "long", "rest"].includes(it.cls)) pattern.set((D(it.date).getDay() + 6) % 7, it);
+  }
+  const dates = plan.filter((i) => i.date !== RACE).map((i) => i.date).sort();
+  const first = dates[0], last = dates.at(-1);
+  const out = [];
+  for (let i = 0; i < 8; i++) {
+    const date = add(mon, i), it = by.get(date);
+    if (it) out.push({ date, cls: it.cls === "other" && it.sport !== "run" ? "rest" : it.cls, title: it.title, km: (it.actualM ?? it.plannedM) ? (it.actualM ?? it.plannedM) / 1000 : null, src: "tp" });
+    else if (date === RACE) out.push({ date, cls: "race", title: "Tokyo Marathon", src: "tp" });
+    else if (first && date >= first && date <= last) out.push({ date, cls: "rest", title: "Rest", src: "tp" });
+    else if (date > RACE) out.push({ date, cls: "rest", title: "Recovery", src: "proj" });
+    else { const p = pattern.get(i % 7); out.push({ date, cls: p?.cls ?? "rest", title: p ? { long: "Long run", quality: "Quality", easy: "Easy", rest: "Rest" }[p.cls] : "Rest", src: "proj" }); }
+  }
+  return out;
+}
+
+// Rules: heavy legs on the quality day; no leg work the day before a key run; two days between A and B;
+// maintenance early in the week and not inside 10 days of the race; race week holds on Monday only.
+function place(days, phase) {
+  const out = days.slice(0, 7).map(() => []);
+  const key = (c) => c === "quality" || c === "long" || c === "race";
+  const before = (i) => key(days[i + 1]?.cls);
+  const pick = (c) => c.sort((a, b) => b.s - a.s || a.i - b.i)[0];
+  const idx = days.slice(0, 7).map((d, i) => ({ d, i }));
+  const used = [];
+  if (!phase) return out;
+  if (phase.freq === 2) {
+    let a = pick(idx.filter(({ d, i }) => d.cls === "quality" && !before(i)).map(({ i }) => ({ i, s: 10 })));
+    let why = "After the run: hard days hard, easy days easy";
+    if (!a) {
+      a = pick(idx.filter(({ d, i }) => (d.cls === "easy" || d.cls === "rest") && !before(i) && !key(days[i + 2]?.cls)).map(({ d, i }) => ({ i, s: d.cls === "easy" ? 5 : 4 })));
+      why = "No quality day, so furthest from the long run";
+    }
+    if (a) { out[a.i].push({ k: "A", why }); used.push(a.i); }
+    const b = pick(idx.filter(({ d, i }) => !key(d.cls) && !before(i) && (!a || Math.abs(i - a.i) >= 2))
+      .map(({ d, i }) => ({ i, s: (d.cls === "easy" ? 4 : 3) - (days[i - 1]?.cls === "long" ? 2 : 0) + (a ? Math.min(Math.abs(i - a.i), 3) * 0.3 : 0) })));
+    if (b) { out[b.i].push({ k: "B", why: "Two days clear of A, not before a key run" }); used.push(b.i); }
+  } else if (phase.freq === 1) {
+    const m = pick(idx.filter(({ d, i }) => !key(d.cls) && !before(i) && d.date <= add(RACE, -10))
+      .map(({ d, i }) => ({ i, s: (d.cls === "easy" ? 4 : 3) - (days[i - 1]?.cls === "long" ? 1.5 : 0) - i * 0.2 })));
+    if (m) { out[m.i].push({ k: "M", why: "Early in the week, clear of the long run" }); used.push(m.i); }
+  } else if (phase.key === "race") {
+    out[0].push({ k: "W", why: "Light holds, then mobility only" });
+    return out;
+  }
+  const w = wallOf(days[0].date);
+  if (w && phase.key !== "recover") {
+    const wallDays = [...used];
+    for (const r of idx.filter(({ d, i }) => !used.includes(i) && d.cls !== "long" && d.cls !== "race" && days[i + 1]?.cls !== "long")
+      .sort((x, y) => (x.d.cls === "easy" ? 0 : 1) - (y.d.cls === "easy" ? 0 : 1) || x.i - y.i)) {
+      if (wallDays.length >= w[4]) break;
+      wallDays.push(r.i);
+    }
+    for (const i of wallDays.slice(0, w[4])) out[i].push({ k: "W", why: used.includes(i) ? "" : "Wall sits on their own, ~8 min" });
+  }
+  return out;
+}
+
+const DONE_KEY = "strength-done";
+const doneSet = () => { try { return new Set(JSON.parse(localStorage.getItem(DONE_KEY) || "[]")); } catch { return new Set(); } };
+
+// ---------- tooltips ----------
+function wireTips(el) {
+  let tip = el.querySelector(".tip");
+  if (!tip) { tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; el.append(tip); }
+  const showTip = (t, e) => {
+    const r = el.getBoundingClientRect(), b = t.getBoundingClientRect();
+    tip.innerHTML = t.dataset.tip; tip.hidden = false;
+    const x = e?.clientX ?? b.left + b.width / 2;
+    tip.style.left = Math.min(Math.max(x - r.left, 90), r.width - 90) + "px"; tip.style.top = b.top - r.top + "px";
+  };
+  el.querySelectorAll("[data-tip]").forEach((t) => {
+    t.addEventListener("mousemove", (e) => showTip(t, e));
+    t.addEventListener("focus", () => showTip(t));
+    t.addEventListener("mouseleave", () => (tip.hidden = true));
+    t.addEventListener("blur", () => (tip.hidden = true));
+  });
+}
+
+// ---------- render ----------
+function render() {
+  const t = today(), ph = phaseOf(t) ?? PHASES.at(-1), w = wallOf(t), nextW = wallOf(add(t, 7));
+  const weeks = (D(RACE) - D(t)) / (7 * 86400000);
+  if (!phaseSel) phaseSel = ["build", "power", "maint", "race"].includes(ph.key) ? ph.key : "build";
+  $("#strip-phase").textContent = `${ph.name} phase`;
+  $("#weeks").textContent = Math.max(0, Math.floor(weeks));
+  $("#kicker").textContent = `${ph.name} · until ${fmt(ph.to)}`;
+  const logged28 = logged.filter((a) => a.start.slice(0, 10) >= add(t, -28)).length;
+  const stat = (k, v, small, s) => `<div class="stat"><div class="k">${k}</div><div class="v">${v}${small ? `<small>${small}</small>` : ""}</div><div class="s">${s}</div></div>`;
+  $("#stats").innerHTML = [
+    stat("Phase", ph.short, "", `${fmt(ph.from)} – ${fmt(ph.to)}`),
+    stat("Sessions", ph.freq || (ph.key === "race" ? "W" : "0"), ph.freq ? "/ week" : "", ph.freq === 2 ? "25–30 min each" : ph.freq === 1 ? "about 20 min" : ph.f),
+    stat("Wall sits", w ? `${w[1]}×${w[2]}` : "—", w ? "sec" : "", nextW && nextW !== w ? `Next week ${wallTxt(nextW)}` : "Hold steady"),
+    stat("On your watch", logged28, "in 28 days", logged28 ? "Strength sessions logged" : "Log as Strength on the 965"),
+  ].join("");
+  const calls = {
+    build: `<b>Two short sessions a week until ${fmt("2027-01-17")}.</b> Heavy single-leg work on your quality day, and hips, core and feet on an easy day. Build your wall sits from 3 × 40 s to <b>5 × 45 s by mid-January</b>, then add weight. Heavy and few beats light and many.`,
+    power: `<b>Two sessions a week, a little heavier, plus pogo hops</b> for spring. Wall sits now carry a weight on your thighs. This is the last block where strength can still build before the taper.`,
+    maint: `<b>One maintenance session a week</b>: same weights, half the sets. You're keeping what you built, not building more. Last heavy session <b>${fmt(add(RACE, -10))}</b>.`,
+    race: `<b>Race week: wall sits on Monday, then only mobility.</b> Nothing new, nothing heavy. Your legs should feel springy on Sunday.`,
+    recover: `<b>Recovery.</b> No strength work for 7–10 days after Tokyo, then bring back session B before London.`,
+  };
+  $("#call").innerHTML = calls[ph.key];
+  renderVolume(t);
+  renderWeeks(t);
+  renderWall(t, w);
+  renderTimer(w);
+  renderSessions(ph, w);
+  renderMatrix();
+  renderRules();
+  renderFacts();
+  $("#foot").textContent = (connected ? "Runs come from your TrainingPeaks calendar. Beyond the days it publishes, weeks follow your usual weekly pattern. " : "TrainingPeaks isn't connected, so weeks use a typical pattern. ")
+    + "Guidance, not a prescription: if knee pain goes above 3/10 during an exercise or is worse the next morning, drop the load and check with your coach or a physio.";
+}
+
+function renderVolume(t) {
+  const el = $("#vol"), W = Math.max(320, el.clientWidth), narrow = W < 640, H = narrow ? 250 : 290;
+  const pad = { l: 34, r: 10, t: 46, b: 40 };
+  const mons = []; for (let m = PHASES[0].from; m <= PHASES.at(-1).to; m = add(m, 7)) mons.push(m);
+  const rows = mons.map((m) => {
+    const ph = phaseOf(add(m, 3)), w = WALL.find((x) => x[0] === m);
+    const gym = ph?.freq === 2 ? SESS_MIN.A + SESS_MIN.B : ph?.freq === 1 ? SESS_MIN.M : 0;
+    const wall = w ? (w[1] * w[2] * w[4]) / 60 : 0;
+    return { m, ph, gym, wall, w };
+  });
+  const max = 80, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, bw = iw / rows.length, gap = Math.max(3, bw * 0.18);
+  const y = (v) => pad.t + ih - (v / max) * ih;
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Strength minutes per week: about 63 in the build, 70 with weights in late January, 30 in the maintain phase, near zero in race week">`;
+  // phase bands across the top
+  PHASES.forEach((p) => {
+    const i0 = rows.findIndex((r) => r.ph === p), i1 = rows.findLastIndex((r) => r.ph === p);
+    if (i0 < 0) return;
+    const x0 = pad.l + i0 * bw, x1 = pad.l + (i1 + 1) * bw;
+    s += `<rect x="${x0 + 1}" y="${pad.t - 40}" width="${x1 - x0 - 2}" height="6" fill="${p.c}"/>`;
+    if (x1 - x0 > (narrow ? 58 : 70)) s += `<text x="${x0 + 3}" y="${pad.t - 20}" font-size="${narrow ? 12 : 15}" font-weight="700" letter-spacing=".08em" fill="${p.c}">${(narrow ? p.short : p.name).toUpperCase()}</text>`;
+    if (!narrow && x1 - x0 > 150) s += `<text x="${x0 + 3}" y="${pad.t - 6}" font-size="13" fill="var(--ink-3)">${p.f}</text>`;
+  });
+  for (const g of [0, 20, 40, 60, 80]) s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(g)}" y2="${y(g)}" stroke="rgba(255,255,255,${g ? 0.07 : 0.25})"/><text x="${pad.l - 6}" y="${y(g) + 4}" text-anchor="end" font-size="12" fill="var(--ink-3)">${g}</text>`;
+  s += `<text x="${pad.l - 6}" y="${pad.t - 2 + (narrow ? 0 : 0)}" text-anchor="end" font-size="11" fill="var(--ink-3)" transform="translate(0,${ih + 30})">min</text>`;
+  const curMon = monday(t);
+  rows.forEach((r, i) => {
+    const x = pad.l + i * bw + gap / 2, w = bw - gap, isCur = r.m === curMon;
+    const tip = `<b>Week of ${fmt(r.m)}</b> · ${r.ph?.name ?? ""}<br>${r.gym ? `Gym ${r.gym} min` : "No gym sessions"} · wall sits ${r.w ? `${wallTxt(r.w)} × ${r.w[4]} days (${Math.round(r.wall)} min)` : "none"}`;
+    s += `<g data-tip="${esc(tip)}" tabindex="0"><rect x="${x - gap / 2}" y="${pad.t}" width="${bw}" height="${ih}" fill="transparent"/>`;
+    const gh = (r.gym / max) * ih, wh = (r.wall / max) * ih;
+    if (gh) s += `<rect x="${x}" y="${y(r.gym)}" width="${w}" height="${gh}" fill="${r.ph?.freq === 1 ? "var(--cyan)" : "var(--orange)"}"/>`;
+    if (wh) s += `<rect x="${x}" y="${y(r.gym + r.wall)}" width="${w}" height="${Math.max(wh - 2, 1)}" rx="3" fill="var(--yellow)"/>`;
+    if (isCur) s += `<rect x="${x - 3}" y="${y(r.gym + r.wall) - 3}" width="${w + 6}" height="${gh + wh + 3}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    const tot = Math.round(r.gym + r.wall);
+    if (tot && (!narrow || isCur || i % 2 === 0)) s += `<text x="${x + w / 2}" y="${y(r.gym + r.wall) - 6}" text-anchor="middle" font-size="${narrow ? 12 : 14}" font-weight="700" fill="${isCur ? "var(--ink)" : "var(--ink-2)"}">${tot}</text>`;
+    if (!narrow || i % 2 === 0 || isCur) s += `<text x="${x + w / 2}" y="${H - pad.b + 18}" text-anchor="middle" font-size="12.5" font-weight="${isCur ? 700 : 500}" fill="${isCur ? "var(--yellow)" : "var(--ink-3)"}">${isCur ? "NOW" : fmt(r.m, { day: "numeric", month: "short" }).toUpperCase()}</text>`;
+    s += `</g>`;
+  });
+  // Tokyo flag
+  const ri = rows.findIndex((r) => r.m === monday(RACE)), fx = pad.l + ri * bw + bw * ((D(RACE).getDay() + 6) % 7 + 0.5) / 7;
+  s += `<line x1="${fx}" x2="${fx}" y1="${pad.t + 4}" y2="${pad.t + ih}" stroke="var(--red)" stroke-width="2" stroke-dasharray="4 3"/>
+    <path d="M${fx} ${pad.t + 4}h${narrow ? 46 : 58}l-6 9 6 9h-${narrow ? 46 : 58}z" fill="var(--red)"/><text x="${fx + 5}" y="${pad.t + 18}" font-size="${narrow ? 12 : 14}" font-weight="700" letter-spacing=".1em" fill="#0b1a33">TOKYO</text>`;
+  s += `</svg>`;
+  el.innerHTML = s;
+  $("#vol-legend").innerHTML = `<span><i style="background:var(--orange)"></i>Gym sessions (A + B)</span><span><i style="background:var(--cyan)"></i>Maintenance session</span><span><i style="background:var(--yellow)"></i>Wall sits</span><span style="color:var(--ink-3)">Hover a week for the detail</span>`;
+  wireTips(el);
+}
+
+function renderWeeks(t) {
+  const mon = add(monday(t), weekOff * 7), lastMon = monday(RACE), done = doneSet();
+  const one = (m) => {
+    const days = weekDays(m), ph = phaseOf(add(m, 3)) ?? phaseOf(m), slots = place(days, ph);
+    const allProj = days.slice(0, 7).every((d) => d.src === "proj"), someProj = days.slice(0, 7).some((d) => d.src === "proj");
+    return `<div class="weekhead"><b>Week of ${fmt(m)}${ph ? ` · <span>${ph.name}</span>` : ""}</b><small>${allProj ? "Runs projected from your usual week" : someProj ? "Partly projected" : "Runs from TrainingPeaks"}</small></div>
+    <div class="week">${days.slice(0, 7).map((d, i) => {
+      const run = `<div class="run ${d.cls}">${esc(d.title || d.cls)}${d.km ? `<small>${d.km.toFixed(1)} km</small>` : ""}</div>`;
+      const badges = slots[i].map((s) => {
+        const id = `${d.date}:${s.k}`, lbl = s.k === "W" ? (() => { const x = wallOf(d.date); return x ? `${x[1]}×${x[2]}s${x[3] ? " " + x[3].replace(" ", "") : ""}` : "Wall sits"; })() : BADGE_LBL[s.k];
+        const inner = `<span class="l">${s.k}</span>${esc(lbl)}`;
+        return d.date <= t ? `<button class="badge ${s.k}" data-done="${id}" aria-pressed="${done.has(id)}" title="${esc(s.why || lbl)}">${inner}</button>` : `<div class="badge ${s.k}" title="${esc(s.why || lbl)}">${inner}</div>`;
+      }).join("");
+      const why = slots[i].map((s) => s.why).filter(Boolean)[0] ?? "";
+      return `<div class="day${d.date === t ? " today" : ""}${d.date < t ? " past" : ""}"><div class="dn"><b>${fmt(d.date, { weekday: "short" }).toUpperCase()}</b><span>${fmt(d.date, { day: "numeric", month: "short" }).toUpperCase()}</span></div>${run}${why ? `<div class="why">${why}</div>` : ""}<div class="slots">${badges}</div></div>`;
+    }).join("")}</div>`;
+  };
+  $("#week-sub").textContent = "Strength goes after the run on the same day, never the day before your long run or a quality session";
+  $("#weeks-out").innerHTML = one(mon) + (add(mon, 7) <= add(lastMon, 7) ? one(add(mon, 7)) : "");
+  $("#wk-prev").disabled = weekOff <= 0; $("#wk-next").disabled = mon >= lastMon;
+  $("#wk-now").setAttribute("aria-pressed", weekOff === 0);
+  $("#weeks-out").querySelectorAll("button[data-done]").forEach((b) => b.addEventListener("click", () => {
+    const s = doneSet(), id = b.dataset.done;
+    s.has(id) ? s.delete(id) : s.add(id);
+    localStorage.setItem(DONE_KEY, JSON.stringify([...s]));
+    b.setAttribute("aria-pressed", s.has(id));
+  }));
+}
+
+function renderWall(t, w) {
+  $("#wall-sub").innerHTML = `Seconds of holding per session. You're at <b style="color:var(--yellow)">${wallTxt(w)}</b>. Add 5 s per hold, then a set, to 5 × 45 s; then hold a 5–10 kg plate on your thighs.`;
+  const el = $("#wall"), W = Math.max(300, el.clientWidth), H = 230, pad = { l: 38, r: 8, t: 26, b: 30 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b, max = 240, bw = iw / WALL.length, curMon = monday(t);
+  const y = (v) => pad.t + ih - (v / max) * ih;
+  let s = `<svg width="${W}" height="${H}" role="img" aria-label="Wall sit seconds per session by week, 120 now rising to 225 from mid-January, weighted from 18 January, 135 in the taper and 60 in race week">`;
+  for (const g of [0, 60, 120, 180, 240]) s += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(g)}" y2="${y(g)}" stroke="rgba(255,255,255,${g ? 0.07 : 0.25})"/><text x="${pad.l - 6}" y="${y(g) + 4}" text-anchor="end" font-size="12" fill="var(--ink-3)">${g ? g / 60 + " min" : "0"}</text>`;
+  let lastLbl = -99;
+  WALL.forEach((r, i) => {
+    const tot = r[1] * r[2], gap = Math.max(3, bw * 0.16), x = pad.l + i * bw + gap / 2, w2 = bw - gap, isCur = r[0] === curMon, k = wallKind(r);
+    const fill = k === "kg" ? "var(--orange)" : k === "tp" ? "var(--cyan)" : "var(--yellow)";
+    const h = (tot / max) * ih;
+    s += `<g data-tip="${esc(`<b>Week of ${fmt(r[0])}</b><br>${wallTxt(r)} = ${Math.floor(tot / 60)} min ${tot % 60 ? (tot % 60) + " s" : ""} · ${r[4]} day${r[4] > 1 ? "s" : ""}`)}" tabindex="0">
+      <rect x="${x - gap / 2}" y="${pad.t}" width="${bw}" height="${ih}" fill="transparent"/>
+      <path d="M${x},${pad.t + ih} v${-(h - 4)} q0,-4 4,-4 h${w2 - 8} q4,0 4,4 v${h - 4} z" fill="${fill}"/>`;
+    // sets as stacked segments: thin lines inside the bar
+    for (let j = 1; j < r[1]; j++) s += `<line x1="${x}" x2="${x + w2}" y1="${pad.t + ih - (h * j) / r[1]}" y2="${pad.t + ih - (h * j) / r[1]}" stroke="#0b1a33" stroke-width="2"/>`;
+    if (isCur) s += `<rect x="${x - 3}" y="${y(tot) - 3}" width="${w2 + 6}" height="${h + 3}" fill="none" stroke="var(--ink)" stroke-width="2"/>`;
+    if (r[3] && (i === 0 || WALL[i - 1][3] !== r[3]) && x - lastLbl > 46) { lastLbl = x; s += `<text x="${x + w2 / 2}" y="${y(tot) - 7}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--orange)">${r[3]}</text>`; }
+    if (i % (bw < 34 ? 2 : 1) === 0 || isCur) s += `<text x="${x + w2 / 2}" y="${H - 10}" text-anchor="middle" font-size="12" font-weight="${isCur ? 700 : 500}" fill="${isCur ? "var(--yellow)" : "var(--ink-3)"}">${isCur ? "NOW" : fmt(r[0], { day: "numeric", month: "short" }).toUpperCase()}</text>`;
+    s += `</g>`;
+  });
+  s += `</svg>`;
+  el.innerHTML = s;
+  wireTips(el);
+  $("#ladder").innerHTML = WALL.map((r) => `<div class="rung ${wallKind(r)}${r[0] === curMon ? " cur" : ""}"><b>${wallTxt(r)}</b><span>${fmt(r[0]).toUpperCase()} · ${r[4]}×/WK</span></div>`).join("");
+}
+
+// Annotated wall-sit form diagram
+function renderFormPic() {
+  $("#form-pic").innerHTML = `<svg viewBox="0 0 530 250" role="img" aria-label="Wall sit form: back flat on the wall, thighs level at 90 degrees, knees over ankles, weight through the heels" style="width:100%;max-width:600px;display:block;margin:0 auto">
+    <defs><pattern id="brick" width="24" height="12" patternUnits="userSpaceOnUse"><rect width="24" height="12" fill="#14294f"/><path d="M0 0h24M0 6h24M6 0v6M18 6v6" stroke="#0b1a33" stroke-width="1.5"/></pattern></defs>
+    <rect x="70" y="14" width="34" height="206" fill="url(#brick)"/>
+    <line x1="40" y1="220" x2="400" y2="220" stroke="var(--ink-3)" stroke-width="3"/>
+    <g stroke="var(--ink)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M118 60 L118 140 L206 140 L206 214"/>
+      <path d="M118 84 L170 130"/>
+    </g>
+    <path d="M196 216 h34" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/>
+    <circle cx="120" cy="36" r="17" fill="var(--ink)"/>
+    <rect x="150" y="118" width="40" height="12" rx="3" fill="var(--orange)" opacity=".9"/>
+    <path d="M206 160 A20 20 0 0 1 186 140" fill="none" stroke="var(--yellow)" stroke-width="3"/>
+    <path d="M118 120 A20 20 0 0 0 138 140" fill="none" stroke="var(--yellow)" stroke-width="3"/>
+    <line x1="206" y1="140" x2="206" y2="222" stroke="var(--cyan)" stroke-width="2" stroke-dasharray="4 4"/>
+    <g font-family="Barlow Condensed, sans-serif" font-weight="700" letter-spacing=".06em">
+      <line x1="112" y1="70" x2="40" y2="70" stroke="var(--ink-3)"/><circle cx="40" cy="70" r="3" fill="var(--yellow)"/>
+      <text x="6" y="58" font-size="14" fill="var(--yellow)">1</text><text x="6" y="92" font-size="13" fill="var(--ink-2)">BACK</text><text x="6" y="106" font-size="13" fill="var(--ink-2)">FLAT</text>
+      <line x1="170" y1="118" x2="236" y2="62" stroke="var(--ink-3)"/><circle cx="236" cy="62" r="3" fill="var(--yellow)"/>
+      <text x="242" y="56" font-size="16" fill="var(--yellow)">2 · THIGHS LEVEL, 90°</text><text x="242" y="74" font-size="13.5" fill="var(--ink-2)">raise a little higher if knees complain</text>
+      <line x1="212" y1="176" x2="262" y2="150" stroke="var(--ink-3)"/><circle cx="262" cy="150" r="3" fill="var(--cyan)"/>
+      <text x="268" y="146" font-size="16" fill="var(--cyan)">3 · KNEES OVER ANKLES</text><text x="268" y="164" font-size="13.5" fill="var(--ink-2)">shins vertical, knees in line with toes</text>
+      <line x1="220" y1="214" x2="262" y2="200" stroke="var(--ink-3)"/><circle cx="262" cy="200" r="3" fill="var(--green)"/>
+      <text x="268" y="198" font-size="16" fill="var(--green)">4 · WEIGHT IN HEELS</text><text x="268" y="214" font-size="13.5" fill="var(--ink-2)">breathe steadily, don't hold breath</text>
+      <text x="150" y="110" font-size="12.5" fill="var(--orange)">PLATE FROM 18 JAN</text>
+    </g>
+  </svg>`;
+}
+
+// Wall-sit timer for this week's protocol: hold, 2 min rest, repeat
+const T = { sets: 3, hold: 40, rest: 120, set: 1, phase: "idle", left: 0, run: false, h: null };
+let actx = null;
+function beep(f = 880, d = 0.18) {
+  try { actx ??= new AudioContext(); const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.value = 0.08; o.connect(g).connect(actx.destination); o.start(); o.stop(actx.currentTime + d); } catch {}
+}
+function renderTimer(w) {
+  if (w && T.phase === "idle") { T.sets = w[1]; T.hold = w[2]; }
+  const R = 70, C = 2 * Math.PI * R;
+  const total = T.phase === "rest" ? T.rest : T.hold, left = T.phase === "idle" ? T.hold : T.phase === "done" ? 0 : T.left;
+  const frac = T.phase === "idle" ? 1 : T.phase === "done" ? 0 : left / total;
+  const col = T.phase === "rest" ? "var(--cyan)" : T.phase === "done" ? "var(--green)" : "var(--orange)";
+  const label = { idle: "Ready", hold: "Hold", rest: "Rest", done: "Done" }[T.phase];
+  const mm = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : String(s));
+  $("#timer").innerHTML = `<svg viewBox="0 0 170 170" role="timer" aria-live="off" aria-label="${label} ${left} seconds">
+      <circle cx="85" cy="85" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="14"/>
+      <circle cx="85" cy="85" r="${R}" fill="none" stroke="${col}" stroke-width="14" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - frac)}" transform="rotate(-90 85 85)" stroke-linecap="butt"/>
+      ${Array.from({ length: T.sets }, (_, i) => { const a = -Math.PI / 2 + (i - (T.sets - 1) / 2) * 0.22; return `<circle cx="${85 + Math.cos(a) * 46}" cy="${85 + Math.sin(a) * 46 + 92}" r="4.5" fill="${i < T.set - (T.phase === "hold" || T.phase === "idle" ? 1 : 0) || T.phase === "done" ? "var(--green)" : i === T.set - 1 && T.phase === "hold" ? "var(--orange)" : "rgba(255,255,255,.25)"}"/>`; }).join("")}
+      <text x="85" y="96" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="${T.phase === "done" ? 34 : 46}" fill="var(--ink)">${T.phase === "done" ? "DONE" : mm(left)}</text>
+      <text x="85" y="122" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="13" letter-spacing="3" fill="${col}">${label.toUpperCase()}${T.phase === "hold" || T.phase === "rest" ? ` · ${T.set}/${T.sets}` : ""}</text>
+    </svg>
+    <div><div class="ph">This week's protocol</div><div class="proto">${T.sets} × ${T.hold} s · 2 min rest</div>
+      <div class="btns"><button class="go" id="t-go">${T.run ? "Pause" : T.phase === "idle" || T.phase === "done" ? "Start" : "Resume"}</button>${T.phase === "rest" ? `<button id="t-skip">Skip rest</button>` : ""}<button id="t-reset">Reset</button></div>
+      <div class="hint">Beeps at the start and end of each hold. Keep the page open while it runs.</div></div>`;
+  $("#t-go").onclick = () => {
+    if (T.run) { T.run = false; clearInterval(T.h); return renderTimer(); }
+    if (T.phase === "idle" || T.phase === "done") { T.set = 1; T.phase = "hold"; T.left = T.hold; beep(1046); }
+    T.run = true; clearInterval(T.h); T.h = setInterval(tick, 1000); renderTimer();
+  };
+  $("#t-reset").onclick = () => { clearInterval(T.h); Object.assign(T, { run: false, phase: "idle", set: 1 }); renderTimer(wallOf(today())); };
+  if ($("#t-skip")) $("#t-skip").onclick = () => { T.left = 1; tick(); };
+}
+function tick() {
+  T.left--;
+  if (T.phase === "hold" && T.left > 0 && T.left <= 3) beep(660, 0.08);
+  if (T.left <= 0) {
+    if (T.phase === "hold") {
+      beep(523, 0.35);
+      if (T.set >= T.sets) { T.phase = "done"; T.run = false; clearInterval(T.h); }
+      else { T.phase = "rest"; T.left = T.rest; }
+    } else if (T.phase === "rest") { T.set++; T.phase = "hold"; T.left = T.hold; beep(1046); }
+  }
+  renderTimer();
+}
+
+function renderSessions(cur, w) {
+  $("#phase-btns").innerHTML = ["build", "power", "maint", "race"].map((k) => { const p = PHASES.find((x) => x.key === k); return `<button data-ph="${k}" aria-pressed="${phaseSel === k}">${p.short}${p === cur ? " · now" : ""}</button>`; }).join("");
+  const p = PHASES.find((x) => x.key === phaseSel), wallFor = phaseSel === cur.key ? w : wallOf(p.from);
+  $("#sess-when").textContent = `${p.name} · ${fmt(p.from)} – ${fmt(p.to)} · ${p.f}`;
+  $("#sessions").innerHTML = Object.entries(SESS).filter(([, s]) => s.ex[phaseSel]).map(([k, s]) => `<div class="sess ${k}">
+      <div class="sess-head"><span class="L">${k}</span><div><h3>${s.name}</h3><p>${s.when}</p></div></div>
+      ${s.ex[phaseSel].map((e, i) => { const x = EX[e]; const dose = x.dose === "wall" ? `${wallTxt(wallFor)}${phaseSel === cur.key ? " this week" : " to start"}` : x.dose[phaseSel];
+        return `<div class="ex"><span class="no">${String(i + 1).padStart(2, "0")}</span><div class="pic">${icon(x.icon)}</div><div><div class="nm">${x.name}${x.isNew ? '<span class="new">NEW</span>' : ""}</div><div class="dose">${dose}</div><div class="cue">${x.cue}</div><div class="tags">${x.mus.map((m) => `<span>${m}</span>`).join("")}</div></div></div>`; }).join("")}
+    </div>`).join("");
+  $("#phase-btns").querySelectorAll("button").forEach((b) => b.addEventListener("click", () => { phaseSel = b.dataset.ph; renderSessions(cur, w); renderMatrix(); }));
+}
+
+function renderMatrix() {
+  const p = PHASES.find((x) => x.key === phaseSel);
+  const cols = []; for (const [k, s] of Object.entries(SESS)) for (const e of s.ex[phaseSel] ?? []) if (!cols.some((c) => c.e === e)) cols.push({ e, k });
+  $("#matrix-sub").textContent = `Which muscles and tendons each exercise in the ${p.name.toLowerCase()} phase works · coloured by session · bar = how many exercises hit it`;
+  const maxN = Math.max(...MUSCLES.map((m) => cols.filter((c) => EX[c.e].mus.includes(m)).length));
+  $("#matrix").innerHTML = `<thead><tr><th></th>${cols.map((c) => `<th class="ic" title="${EX[c.e].name}" style="color:${SESS[c.k].c}">${icon(EX[c.e].icon, 3)}</th>`).join("")}<th class="barcol"></th><th style="text-align:right">Hits</th></tr></thead><tbody>${MUSCLES.map((m) => {
+    const n = cols.filter((c) => EX[c.e].mus.includes(m)).length;
+    return `<tr><td class="m">${m}</td>${cols.map((c) => `<td>${EX[c.e].mus.includes(m) ? `<div class="cell on" style="background:${SESS[c.k].c}" title="${EX[c.e].name}"></div>` : `<div class="cell" style="background:rgba(255,255,255,.04)"></div>`}</td>`).join("")}<td class="barcol" style="width:60px"><div class="bar" style="width:${(n / maxN) * 100}%"></div></td><td class="tot">${n}</td></tr>`;
+  }).join("")}</tbody>`;
+}
+
+function renderRules() {
+  $("#rules").innerHTML = [
+    ["Run first, lift second", "Heavy legs on the quality day, ideally 3+ hours after the run. Easy days stay truly easy."],
+    ["Never the day before a key run", "No leg strength the day before your long run or a quality session. Wall sits fit almost any day, but skip Saturdays."],
+    ["Heavy and few", "6–8 slow reps where the last two are hard. Twenty easy reps build endurance you already get from running."],
+    ["One change at a time", "Add reps, then sets, then weight. For wall sits: time first, then weight."],
+    ["Knee pain rule", "Up to 3/10 during an exercise is OK if it settles by the next morning. If not, drop the load for a week."],
+    ["Nothing heavy in the last 10 days", `Last maintenance session by ${fmt(add(RACE, -10), { weekday: "short", day: "numeric", month: "short" })}. Race week is wall sits on Monday, then mobility.`],
+  ].map(([b, s], i) => `<li><span class="n">${String(i + 1).padStart(2, "0")}</span><div><b>${b}</b><span>${s}</span></div></li>`).join("");
+}
+
+function renderFacts() {
+  $("#facts").innerHTML = [
+    ["2–8%", "Better running economy", "Heavy, low-rep strength work added to normal running cuts the energy cost at the same pace, without adding bulk. It counts most in the last 10 km.", "Støren et al. 2008; Blagrove et al. 2018, Sports Medicine"],
+    ["45 s", "Holds that calm knees", "Five 45 s holds at a hard but pain-free effort reduced patellar tendon pain. Progressing time, then load, builds tendon stiffness over weeks.", "Rio et al. 2015, BJSM"],
+    ["#1", "Soleus does the most work", "The soleus produces the biggest force of any muscle in running, several times body weight each stride. Bent-knee calf raises target it.", "Dorn et al. 2012, J Exp Biol"],
+    ["10 days", "Taper the strength too", "Keep strength to race day but cut volume over the last 2–3 weeks. You keep the gains and your legs freshen up. Nothing new, nothing heavy at the end.", "Blagrove et al. 2018"],
+  ].map(([b, l, p, c]) => `<div class="fact"><div class="big">${b}</div><div class="lbl">${l}</div><p>${p}</p><cite>${c}</cite></div>`).join("");
+}
+
+$("#wk-prev").onclick = () => { weekOff = Math.max(0, weekOff - 1); renderWeeks(today()); };
+$("#wk-next").onclick = () => { weekOff++; renderWeeks(today()); };
+$("#wk-now").onclick = () => { weekOff = 0; renderWeeks(today()); };
+let rz;
+addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { renderVolume(today()); renderWall(today(), wallOf(today())); }, 150); });
+
+(async () => {
+  renderFormPic();
+  const [p, s] = await Promise.all([
+    fetch("/api/plan").then((r) => r.json()).catch(() => null),
+    fetch("/api/strength").then((r) => r.json()).catch(() => null),
+  ]);
+  plan = p?.items ?? []; connected = !!p?.connected; logged = s?.activities ?? [];
+  render();
+})();
+</script>
+<script>if (location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>

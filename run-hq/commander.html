@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="static-api.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Run HQ">
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Today · RUN HQ</title>
+<link rel="stylesheet" href="theme.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b1a33; --panel: #10244a; --edge: rgba(255, 255, 255, .12); --edge-hi: rgba(255, 255, 255, .24);
+    --ink: #f4f1e8; --ink-2: #b9c3d9; --ink-3: #7c89a8;
+    --green: #3ddc84; --cyan: #4fd8ff; --amber: #ffd23f; --red: #ff4d4d; --violet: #b99bff; --orange: #ff6a1a;
+    --mono: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+    --display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font: 12.5px/1.45 var(--mono); color: var(--ink); min-height: 100vh;
+    background-color: var(--bg);
+    background-image: radial-gradient(rgba(140, 160, 200, 0.13) 1px, transparent 1.2px);
+    background-size: 18px 18px;
+    padding: 0 16px calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+  [hidden] { display: none !important; }
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .topbar {
+    display: flex; align-items: center; flex-wrap: wrap; gap: 10px 22px; padding: calc(14px + env(safe-area-inset-top, 0px)) 0 14px;
+    border-bottom: 1px solid var(--edge); margin-bottom: 16px;
+  }
+  .topbar h1 { margin: 0; font-size: 15px; letter-spacing: .3em; font-weight: 700; }
+  .live { display: flex; align-items: center; gap: 7px; letter-spacing: .14em; font-size: 11px; color: var(--green); }
+  .live.off { color: var(--ink-3); }
+  .live i { width: 8px; height: 8px; border-radius: 50%; background: currentColor; box-shadow: 0 0 8px currentColor; animation: pulse 1.6s ease-in-out infinite; }
+  .live.off i { animation: none; box-shadow: none; }
+  @keyframes pulse { 50% { opacity: .3; box-shadow: 0 0 2px currentColor; } }
+  .stat { color: var(--ink-3); letter-spacing: .08em; font-size: 11px; text-transform: uppercase; }
+  .stat b { color: var(--ink); font-weight: 500; font-size: 12.5px; margin-left: 6px; }
+  .stat b.amber { color: var(--amber); }
+  .spacer { flex: 1; }
+
+  .label { font-size: 10.5px; letter-spacing: .2em; color: var(--ink-3); text-transform: uppercase; display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+  .src { font-size: 9.5px; letter-spacing: .14em; padding: 1px 5px; border-radius: 3px; border: 1px solid var(--edge-hi); color: var(--ink-2); }
+  .src.whoop { color: var(--violet); border-color: rgba(167, 123, 255, .35); }
+  .src.garmin { color: var(--cyan); border-color: rgba(45, 226, 255, .3); }
+  .src.tp { color: var(--amber); border-color: rgba(255, 176, 32, .35); }
+  .log tr.rest td { color: var(--ink-3); }
+  .log tr.today td.when { color: var(--amber); }
+  .panel { background: rgba(11, 13, 20, .88); border: 1px solid var(--edge); border-radius: 8px; padding: 12px 14px; position: relative; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 165px), 1fr)); gap: 12px; margin-bottom: 12px; }
+  .tile .big { font-size: 34px; font-weight: 700; line-height: 1.1; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  .tile .big small { font-size: 13px; font-weight: 400; color: var(--ink-2); margin-left: 4px; }
+  .tile .sub { color: var(--ink-2); font-size: 11.5px; min-height: 34px; }
+  .tile .sub .tag { font-weight: 700; }
+  .spark { height: 38px; margin-top: 6px; position: relative; }
+  .spark svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+  .chart { position: relative; }
+  .chart svg { display: block; width: 100%; overflow: visible; }
+  .chart text { fill: var(--ink-3); font: 10.5px var(--mono); }
+  .grid line { stroke: var(--edge); }
+  .zero { stroke: var(--ink-3); stroke-dasharray: 2 3; }
+  .legend { display: flex; flex-wrap: wrap; gap: 14px; color: var(--ink-2); font-size: 11.5px; margin: 6px 0 4px; }
+  .legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
+  .legend i.sq { width: 10px; height: 10px; border-radius: 2px; }
+  .readout { color: var(--ink-2); font-size: 11.5px; margin-top: 4px; }
+  .readout b { font-weight: 500; }
+  .tip {
+    position: absolute; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); white-space: nowrap; z-index: 2;
+    background: #111522; border: 1px solid var(--edge-hi); border-radius: 5px; padding: 6px 9px; font-size: 11.5px;
+  }
+  .hit { fill: transparent; cursor: crosshair; }
+
+  .bottom { display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px; margin-top: 12px; }
+  table.log { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+  .log td { padding: 6px 6px; border-top: 1px solid var(--edge); white-space: nowrap; }
+  .log td.name { white-space: normal; color: var(--ink); max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
+  .log td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-2); }
+  .log td.when { color: var(--ink-3); }
+  .log .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; box-shadow: 0 0 6px currentColor; }
+  .log-wrap { overflow-x: auto; }
+
+  .alert { border-color: rgba(255, 176, 32, .55); background: linear-gradient(160deg, rgba(255, 176, 32, .10), rgba(16, 36, 74, .85) 60%); box-shadow: 0 0 28px rgba(255, 176, 32, .08) inset; }
+  .alert .label { color: var(--amber); }
+  .alert .icon { font-size: 22px; color: var(--amber); margin: 10px 0 6px; text-shadow: 0 0 12px rgba(255, 176, 32, .6); }
+  .alert p { margin: 0; font-size: 14px; line-height: 1.55; }
+  .alert .more { color: var(--ink-3); font-size: 11.5px; margin-top: 12px; }
+  .alert.calm { border-color: rgba(57, 255, 136, .4); background: linear-gradient(160deg, rgba(57, 255, 136, .07), rgba(16, 36, 74, .85) 60%); }
+  .alert.calm .label, .alert.calm .icon { color: var(--green); text-shadow: none; }
+
+  .foot { color: var(--ink-3); font-size: 11px; margin-top: 14px; line-height: 1.6; }
+  .fatal { padding: 60px 0; color: var(--ink-2); text-align: center; }
+
+  @media (max-width: 1000px) { .bottom { grid-template-columns: minmax(0, 1fr); } .bottom .alert { order: -1; } }
+  @media (max-width: 640px) { .bottom { grid-template-columns: minmax(0, 1fr); } .tile .big { font-size: 28px; } }
+  .bottom > * { min-width: 0; }
+  @media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
+
+  /* ---- RUN HQ poster theme ---- */
+  body { background: transparent; font: 500 15.5px/1.4 var(--mono); padding: 0 20px calc(30px + env(safe-area-inset-bottom, 0px)); }
+  body > header.topbar, body > section, body > .foot, body > .fatal { max-width: 1140px; margin-left: auto; margin-right: auto; }
+  .topbar { border-bottom: 0; padding-top: 18px; gap: 8px 22px; }
+  .topbar h1 { font: 400 clamp(40px, 6vw, 72px)/0.95 var(--display); letter-spacing: .01em; text-transform: uppercase; flex-basis: 100%; }
+  .live { font-weight: 700; font-size: 13px; letter-spacing: .16em; }
+  .stat { font-weight: 700; font-size: 13px; letter-spacing: .14em; }
+  .stat b { font: 400 20px var(--display); letter-spacing: .03em; }
+  .stat b.amber { color: var(--orange); }
+  .panel { background: rgba(16, 36, 74, .72); border: 2px solid var(--edge); border-radius: 0; padding: 14px 16px; }
+  .label { font: 400 20px/1.1 var(--display); letter-spacing: .04em; color: var(--ink); }
+  .src { font: 700 11px var(--mono); letter-spacing: .14em; border-radius: 0; border-width: 1.5px; }
+  .tiles .panel { border-top: 5px solid var(--orange); }
+  .tiles .panel:nth-child(5n+2) { border-top-color: var(--amber); } .tiles .panel:nth-child(5n+3) { border-top-color: var(--green); }
+  .tiles .panel:nth-child(5n+4) { border-top-color: var(--cyan); } .tiles .panel:nth-child(5n+5) { border-top-color: var(--violet); }
+  .tiles .label { font: 700 12.5px var(--mono); letter-spacing: .16em; color: var(--ink-3); }
+  .tile .big { font: 400 42px/1.05 var(--display); letter-spacing: .01em; }
+  .tile .big small { font: 600 15px var(--mono); }
+  .tile .sub { font-size: 14px; }
+  .chart text { font: 500 12.5px var(--mono); }
+  .legend { font-size: 14.5px; }
+  .readout { font-size: 15px; border-left: 5px solid var(--orange); background: rgba(255, 106, 26, .08); padding: 8px 12px; margin-top: 8px; }
+  .readout b { color: var(--amber); font-weight: 700; }
+  .tip { background: #07122a; border: 2px solid var(--orange); border-radius: 0; font-size: 14.5px; }
+  table.log { font-size: 15px; }
+  .log .dot { box-shadow: none; border-radius: 0; }
+  .alert { border-radius: 0; box-shadow: 6px 6px 0 rgba(0,0,0,.3); }
+  .alert .label { color: var(--amber); }
+  .alert .icon { font-size: 34px; text-shadow: none; }
+  .alert p { font-size: 18px; line-height: 1.4; }
+  .alert .more { font-size: 14px; }
+  .foot { font-size: 14px; }
+  .live i { box-shadow: none; }
+  body > .hq-nav { padding-left: 0; padding-right: 0; max-width: 1140px; }
+  body > .hq-rule { margin: 0 auto; }
+</style>
+<meta name="theme-color" content="#0b1a33">
+</head>
+<body>
+<script src="nav.js"></script>
+<header class="topbar">
+  <h1>Today</h1>
+  <span class="live" id="live-garmin"><i></i>GARMIN LIVE</span>
+  <span class="live" id="live-whoop"><i></i>WHOOP LIVE</span>
+  <span class="live" id="live-tp"><i></i>PLAN LIVE</span>
+  <span class="stat">Last sync<b id="sync"></b></span>
+  <span class="stat">Activities<b id="total"></b></span>
+  <span class="spacer"></span>
+</header>
+
+<section class="tiles" id="tiles" aria-label="Today"></section>
+
+<section class="panel">
+  <div class="label"><span>Fitness / Fatigue / Form · last 120 days</span><span class="src garmin">GARMIN LOAD</span></div>
+  <div class="legend">
+    <span><i style="background:var(--cyan)"></i>Fitness (42-day avg load)</span>
+    <span><i style="background:var(--violet)"></i>Fatigue (7-day avg load)</span>
+    <span><i class="sq" style="background:var(--green)"></i>Form, positive (fresh)</span>
+    <span><i class="sq" style="background:var(--red)"></i>Form, negative (loaded)</span>
+    <span id="pmc-plan-key"><i style="background:none;border-top:2px dashed var(--ink-2);height:0"></i>Forecast if you complete the TrainingPeaks plan</span>
+  </div>
+  <div class="chart" id="pmc"></div>
+  <div class="readout" id="pmc-readout"></div>
+</section>
+
+<section class="bottom">
+  <div class="panel">
+    <div id="next-wrap">
+      <div class="label"><span>Up next · planned</span><span class="src tp">TRAININGPEAKS</span></div>
+      <div class="log-wrap"><table class="log" id="next"></table></div>
+    </div>
+  </div>
+  <div class="panel alert" id="alert">
+    <div class="label"><span id="alert-label">System alert</span></div>
+    <div class="icon" id="alert-icon">▲</div>
+    <p id="alert-text"></p>
+    <div class="more" id="alert-more"></div>
+  </div>
+</section>
+
+<p class="foot" id="foot"></p>
+
+<script>
+const DATA = {"generated":"2026-12-28T18:37:17.311Z","plan":{"connected":true,"fetched":"2026-12-28T18:33:23.578Z","items":[{"date":"2026-12-24","time":"11:50","type":"Run","sport":"run","cls":"easy","title":"Easy","notes":"","plannedS":3600,"plannedM":8720,"actualS":3660,"actualM":9250,"done":true,"past":true,"estS":3600,"estM":8720,"estLoad":80},{"date":"2026-12-26","time":"08:37","type":"Run","sport":"run","cls":"easy","title":"Very Easy to Base","notes":"","plannedS":3180,"plannedM":7900,"actualS":3240,"actualM":8080,"done":true,"past":true,"estS":3180,"estM":7900,"estLoad":71},{"date":"2026-12-27","time":"07:45","type":"Run","sport":"run","cls":"long","title":"Long","notes":"","plannedS":8700,"plannedM":22990,"actualS":8760,"actualM":23840,"done":true,"past":true,"estS":8700,"estM":22990,"estLoad":204},{"date":"2026-12-28","time":null,"type":"Day Off","sport":"rest","cls":"rest","title":"Rest","notes":"","plannedS":null,"plannedM":null,"actualS":null,"actualM":null,"done":false,"past":false,"estS":null,"estM":null,"estLoad":0},{"date":"2026-12-29","time":null,"type":"Run","sport":"run","cls":"easy","title":"Easy","notes":"","plannedS":3900,"plannedM":9830,"actualS":null,"actualM":null,"done":false,"past":false,"estS":3900,"estM":9830,"estLoad":86},{"date":"2026-12-30","time":null,"type":"Run","sport":"run","cls":"quality","title":"2 x 3 mins (1 min); 3 x 2 mins (45s); 4 x 90s (30s)","notes":"","plannedS":3180,"plannedM":7260,"actualS":null,"actualM":null,"done":false,"past":false,"estS":3180,"estM":7260,"estLoad":109},{"date":"2026-12-31","time":null,"type":"Run","sport":"run","cls":"easy","title":"Easy","notes":"","plannedS":3900,"plannedM":9830,"actualS":null,"actualM":null,"done":false,"past":false,"estS":3900,"estM":9830,"estLoad":86},{"date":"2027-01-02","time":null,"type":"Run","sport":"run","cls":"easy","title":"Easy to base","notes":"","plannedS":3900,"plannedM":10120,"actualS":null,"actualM":null,"done":false,"past":false,"estS":3900,"estM":10120,"estLoad":86},{"date":"2027-01-03","time":null,"type":"Run","sport":"run","cls":"long","title":"Long with speed variations - 5 x 10/5/10","notes":"Beginning to bring in blocks of work below 4h marathon pace. Fuelling is going to be vital on this one. Time to bring out the race level of fuelling. Perfect opportunity to practice - ideally taking gels during the hardest 10 minute blocks.","plannedS":9000,"plannedM":24910,"actualS":null,"actualM":null,"done":false,"past":false,"estS":9000,"estM":24910,"estLoad":211},{"date":"2027-03-07","time":null,"type":"Tokyo Marathon","sport":"other","cls":"other","title":"Tokyo Marathon","notes":"","plannedS":null,"plannedM":null,"actualS":null,"actualM":null,"done":false,"past":false,"estS":null,"estM":null,"estLoad":null}]},"activities":[{"id":25519255027,"name":"Eastbourne - Long","type":"running","start":"2026-12-27 07:45:16","distanceM":23840,"durationS":8801,"load":206.3},{"id":25508295604,"name":"Eastbourne - Very Easy to Base","type":"running","start":"2026-12-26 08:37:41","distanceM":8077,"durationS":3256,"load":72.2},{"id":25493405179,"name":"Eastbourne - Easy","type":"running","start":"2026-12-24 11:50:06","distanceM":8933,"durationS":3644,"load":65.6},{"id":25480585253,"name":"Eastbourne - Progression Run","type":"running","start":"2026-12-23 06:43:39","distanceM":14097,"durationS":5078,"load":185.4},{"id":25471555318,"name":"Eastbourne - Very Easy to Base","type":"running","start":"2026-12-22 10:05:50","distanceM":9272,"durationS":3625,"load":75.7},{"id":25452825994,"name":"Eastbourne - Long","type":"running","start":"2026-12-20 09:56:04","distanceM":22843,"durationS":8758,"load":168.4},{"id":25441086030,"name":"Lewes - Very Easy","type":"running","start":"2026-12-19 08:28:34","distanceM":7538,"durationS":3004,"load":50.5},{"id":25434063649,"name":"Eastbourne - Base","type":"running","start":"2026-12-18 12:13:47","distanceM":13658,"durationS":5429,"load":99.2},{"id":25412681518,"name":"2 x 20 mins (5')","type":"treadmill_running","start":"2026-12-16 10:03:47","distanceM":10308,"durationS":3772,"load":26.7},{"id":25401301036,"name":"Eastbourne - Easy","type":"running","start":"2026-12-15 09:39:53","distanceM":8519,"durationS":3362,"load":71.6},{"id":25380432973,"name":"Eastbourne - 30-30-40","type":"running","start":"2026-12-13 08:09:45","distanceM":16350,"durationS":6417,"load":117.6},{"id":25369688537,"name":"Lewes - Easy","type":"running","start":"2026-12-12 08:26:24","distanceM":5146,"durationS":2134,"load":45.3},{"id":25362523140,"name":"Eastbourne - Base","type":"running","start":"2026-12-11 12:06:08","distanceM":10874,"durationS":4417,"load":92.2},{"id":25343858090,"name":"Eastbourne - 5 x 4 mins (2 mins)","type":"running","start":"2026-12-09 15:28:52","distanceM":8674,"durationS":3514,"load":139.3},{"id":25327301850,"name":"Eastbourne - Easy","type":"running","start":"2026-12-08 05:16:33","distanceM":6756,"durationS":2801,"load":67.3},{"id":25307908114,"name":"Eastbourne - Long with controlled pick-ups","type":"running","start":"2026-12-06 07:42:02","distanceM":24049,"durationS":8952,"load":246.1},{"id":25300623604,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-12-05 13:50:57","distanceM":18032,"durationS":2418,"load":46.5},{"id":25290002170,"name":"Eastbourne - Base","type":"running","start":"2026-12-04 12:48:41","distanceM":13007,"durationS":5230,"load":120.2},{"id":25267272300,"name":"Eastbourne - Progression Run","type":"running","start":"2026-12-02 10:58:29","distanceM":14233,"durationS":5299,"load":403.7},{"id":25253296011,"name":"Eastbourne - Easy","type":"running","start":"2026-12-01 06:52:15","distanceM":8198,"durationS":3331,"load":82.9},{"id":25233300824,"name":"Eastbourne - Rolling Long Run","type":"running","start":"2026-11-29 07:39:56","distanceM":22830,"durationS":8994,"load":233.4},{"id":25216196708,"name":"Eastbourne - Base","type":"running","start":"2026-11-27 13:18:23","distanceM":14219,"durationS":5758,"load":137.4},{"id":25194826772,"name":"Eastbourne - 10 x 3","type":"running","start":"2026-11-25 11:33:20","distanceM":10329,"durationS":4206,"load":144.5},{"id":25181511543,"name":"Eastbourne - Easy","type":"running","start":"2026-11-24 08:30:54","distanceM":6594,"durationS":2733,"load":63.7},{"id":25160140202,"name":"Eastbourne - Long","type":"running","start":"2026-11-22 07:18:23","distanceM":23266,"durationS":9193,"load":199.5},{"id":25142981355,"name":"Eastbourne - Base","type":"running","start":"2026-11-20 14:47:41","distanceM":14050,"durationS":5751,"load":117.4},{"id":25119729833,"name":"Eastbourne - 4 x 3; 3 x 6","type":"running","start":"2026-11-18 12:15:46","distanceM":9845,"durationS":4074,"load":132.8},{"id":25108259822,"name":"Hackney - Easy","type":"running","start":"2026-11-17 12:18:29","distanceM":6488,"durationS":2831,"load":72.2},{"id":25084199048,"name":"Eastbourne - Long with controlled pick-ups","type":"running","start":"2026-11-15 07:25:52","distanceM":22080,"durationS":8397,"load":230.4},{"id":25064579780,"name":"Eastbourne - Base","type":"running","start":"2026-11-13 11:14:35","distanceM":10514,"durationS":4175,"load":94.6},{"id":25039420671,"name":"Eastbourne - Base","type":"running","start":"2026-11-11 05:56:37","distanceM":12045,"durationS":4741,"load":118.7},{"id":25031049215,"name":"Hackney - Easy","type":"running","start":"2026-11-10 12:34:34","distanceM":7033,"durationS":3006,"load":60.4},{"id":25005393134,"name":"Eastbourne - Long - slight progression","type":"running","start":"2026-11-08 06:33:01","distanceM":21256,"durationS":8758,"load":146},{"id":24986533714,"name":"Eastbourne - Base","type":"running","start":"2026-11-06 12:30:32","distanceM":8464,"durationS":3425,"load":83.3},{"id":24963345900,"name":"Eastbourne - 3 x 6; 3 x 3","type":"running","start":"2026-11-04 11:58:04","distanceM":8383,"durationS":3604,"load":82.2},{"id":24951079776,"name":"Hackney - Very Easy","type":"running","start":"2026-11-03 12:14:37","distanceM":5803,"durationS":2416,"load":19.3},{"id":24925195051,"name":"Eastbourne - Run Workout","type":"running","start":"2026-11-01 07:14:40","distanceM":17106,"durationS":6823,"load":133.2},{"id":24901755103,"name":"Eastbourne - Easy","type":"running","start":"2026-10-30 07:33:52","distanceM":6407,"durationS":2731,"load":80.8},{"id":24878402984,"name":"Eastbourne - 2 x 6; 4 x 3","type":"running","start":"2026-10-28 07:25:26","distanceM":8044,"durationS":3443,"load":78.5},{"id":24865914224,"name":"Eastbourne - Very Easy","type":"running","start":"2026-10-27 07:38:12","distanceM":5077,"durationS":2421,"load":27.5},{"id":24843303175,"name":"Eastbourne Running","type":"running","start":"2026-10-25 07:15:38","distanceM":15104,"durationS":5484,"load":183.3},{"id":24818007503,"name":"Strength","type":"strength_training","start":"2026-10-22 19:35:47","distanceM":0,"durationS":470,"load":4.3},{"id":24813443254,"name":"Eastbourne - Easy run 80min","type":"running","start":"2026-10-22 11:41:56","distanceM":12340,"durationS":4800,"load":140.9},{"id":24802495749,"name":"Threshold","type":"treadmill_running","start":"2026-10-21 13:12:55","distanceM":7243,"durationS":2473,"load":129.6},{"id":24789713280,"name":"Hackney - Recovery run 35min","type":"running","start":"2026-10-20 11:59:23","distanceM":5550,"durationS":2233,"load":57.6},{"id":24767849849,"name":"Eastbourne - Long run 90min easy","type":"running","start":"2026-10-18 12:13:01","distanceM":14711,"durationS":5402,"load":170.3},{"id":24752436624,"name":"Eastbourne - Easy run 50min","type":"running","start":"2026-10-17 07:48:27","distanceM":8576,"durationS":3004,"load":137.2},{"id":24690138865,"name":"Chicago - Bank of America Chicago Marathon","type":"running","start":"2026-10-11 08:13:58","distanceM":42954,"durationS":18337,"load":400.7},{"id":24674106516,"name":"Chicago Running","type":"running","start":"2026-10-10 07:32:24","distanceM":5160,"durationS":1959,"load":77.4},{"id":24651981557,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-10-08 14:26:54","distanceM":0,"durationS":0,"load":9.3},{"id":24627823063,"name":"Eastbourne Running","type":"running","start":"2026-10-06 15:31:48","distanceM":4754,"durationS":1801,"load":78.9},{"id":24590465302,"name":"Eastbourne Running","type":"running","start":"2026-10-03 13:09:57","distanceM":12495,"durationS":4651,"load":147.4},{"id":24568170022,"name":"Eastbourne Running","type":"running","start":"2026-10-01 16:06:01","distanceM":5669,"durationS":2116,"load":91},{"id":25300036352,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-09-30 13:51:17","distanceM":16748,"durationS":2413,"load":44.9},{"id":24539732684,"name":"City of London Running","type":"running","start":"2026-09-29 11:21:13","distanceM":6283,"durationS":2413,"load":86.6},{"id":24501762649,"name":"Eastbourne Running","type":"running","start":"2026-09-26 07:04:30","distanceM":22871,"durationS":9025,"load":218.7},{"id":24482059130,"name":"Eastbourne Running","type":"running","start":"2026-09-24 14:11:53","distanceM":6452,"durationS":2417,"load":97},{"id":24468411744,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-09-23 12:15:45","distanceM":23153,"durationS":3006,"load":87.5},{"id":24454639264,"name":"City of London Running","type":"running","start":"2026-09-22 11:25:44","distanceM":8131,"durationS":3009,"load":117},{"id":24416366144,"name":"Eastbourne Running","type":"running","start":"2026-09-19 06:53:03","distanceM":26175,"durationS":9828,"load":267.8},{"id":24397967396,"name":"Eastbourne Running","type":"running","start":"2026-09-17 16:31:41","distanceM":8022,"durationS":3027,"load":110.4},{"id":24386705476,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-09-16 15:42:42","distanceM":22376,"durationS":2990,"load":82},{"id":24329178517,"name":"Eastbourne Running","type":"running","start":"2026-09-12 06:23:23","distanceM":16794,"durationS":6302,"load":173.9},{"id":24309131554,"name":"City of London Running","type":"running","start":"2026-09-10 13:10:49","distanceM":6867,"durationS":2398,"load":140.3},{"id":24384367940,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-09-09 15:09:38","distanceM":19944,"durationS":3024,"load":68},{"id":24284009946,"name":"Eastbourne Running","type":"running","start":"2026-09-08 13:56:27","distanceM":6541,"durationS":2408,"load":101.6},{"id":24243233674,"name":"Eastbourne Running","type":"running","start":"2026-09-05 07:00:59","distanceM":20126,"durationS":7833,"load":176.2},{"id":24224226166,"name":"City of London Running","type":"running","start":"2026-09-03 15:27:31","distanceM":8420,"durationS":3011,"load":160.6},{"id":24297405175,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-09-02 12:44:37","distanceM":25083,"durationS":3592,"load":63},{"id":24195799215,"name":"City of London Running","type":"running","start":"2026-09-01 12:18:19","distanceM":8303,"durationS":3014,"load":98.2},{"id":24161695429,"name":"Brighton and Hove Walking","type":"walking","start":"2026-08-29 15:46:33","distanceM":1133,"durationS":697,"load":2.5},{"id":24160942847,"name":"Brighton and Hove Running","type":"running","start":"2026-08-29 13:15:10","distanceM":17327,"durationS":6598,"load":176.4},{"id":24158258184,"name":"Nap","type":"stop_watch","start":"2026-08-29 11:07:00","distanceM":4,"durationS":10,"load":0},{"id":24132670178,"name":"Eastbourne Running","type":"running","start":"2026-08-27 07:24:50","distanceM":7556,"durationS":2704,"load":125.5},{"id":24123207724,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-08-26 12:48:27","distanceM":26859,"durationS":3668,"load":74.7},{"id":24115045334,"name":"Eastbourne Timed Activity","type":"stop_watch","start":"2026-08-25 20:19:12","distanceM":69,"durationS":68,"load":1.1},{"id":24123187536,"name":"Cycling","type":"cycling","start":"2026-08-25 13:44:01","distanceM":323,"durationS":6,"load":6.1},{"id":24105833261,"name":"Eastbourne Running","type":"running","start":"2026-08-25 06:46:14","distanceM":7546,"durationS":2703,"load":120},{"id":24072068546,"name":"Eastbourne Running","type":"running","start":"2026-08-22 12:01:39","distanceM":12402,"durationS":4503,"load":177.5},{"id":24060822714,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-08-21 13:19:40","distanceM":21524,"durationS":3002,"load":62.4},{"id":24053664884,"name":"Weight training","type":"stop_watch","start":"2026-08-20 21:09:52","distanceM":0,"durationS":0,"load":1.2},{"id":24048990126,"name":"Eastbourne Running","type":"running","start":"2026-08-20 13:37:37","distanceM":5956,"durationS":2104,"load":79},{"id":24037612360,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-08-19 14:13:56","distanceM":20735,"durationS":3005,"load":57.3},{"id":24022568092,"name":"Treadmill Running","type":"treadmill_running","start":"2026-08-18 13:16:34","distanceM":5332,"durationS":2137,"load":30.1},{"id":23983147270,"name":"Eastbourne Running","type":"running","start":"2026-08-15 08:08:42","distanceM":13906,"durationS":5399,"load":162.4},{"id":23976280070,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-08-14 16:17:22","distanceM":0,"durationS":0,"load":44.9},{"id":23966450268,"name":"Strength","type":"strength_training","start":"2026-08-13 19:56:48","distanceM":0,"durationS":1566,"load":2.5},{"id":23960140738,"name":"Eastbourne Running","type":"running","start":"2026-08-13 10:31:06","distanceM":6947,"durationS":2703,"load":94.7},{"id":23948344970,"name":"Indoor Cycling","type":"indoor_cycling","start":"2026-08-12 10:08:14","distanceM":26790,"durationS":3598,"load":74},{"id":23933139895,"name":"Eastbourne Running","type":"running","start":"2026-08-11 09:17:54","distanceM":6660,"durationS":2702,"load":57.4},{"id":23907013999,"name":"Eastbourne - Aerobic 75 4+1","type":"running","start":"2026-08-09 06:52:20","distanceM":10947,"durationS":4455,"load":118.2},{"id":23888695302,"name":"Elliptical","type":"elliptical","start":"2026-08-07 15:43:03","distanceM":0,"durationS":0,"load":21.9},{"id":23874428872,"name":"Eastbourne - Aerobic 40 4+1","type":"running","start":"2026-08-06 12:58:30","distanceM":6231,"durationS":2413,"load":126.1},{"id":23862368695,"name":"Elliptical","type":"elliptical","start":"2026-08-05 13:16:14","distanceM":0,"durationS":0,"load":66.9},{"id":23847445148,"name":"City of London Running","type":"running","start":"2026-08-04 11:35:11","distanceM":5913,"durationS":2379,"load":64.5},{"id":23819962918,"name":"Eastbourne Running","type":"running","start":"2026-08-02 07:24:10","distanceM":7336,"durationS":2731,"load":140.1},{"id":23801183679,"name":"Elliptical","type":"elliptical","start":"2026-07-31 14:24:00","distanceM":0,"durationS":0,"load":83.8},{"id":23793308936,"name":"Strength","type":"strength_training","start":"2026-07-30 20:46:55","distanceM":0,"durationS":1746,"load":0.9},{"id":23785100320,"name":"Eastbourne Running","type":"running","start":"2026-07-30 07:45:21","distanceM":4633,"durationS":1832,"load":75},{"id":23777779528,"name":"Elliptical","type":"elliptical","start":"2026-07-29 15:50:24","distanceM":0,"durationS":0,"load":32.7},{"id":23761285736,"name":"Hackney Running","type":"running","start":"2026-07-28 11:29:12","distanceM":4661,"durationS":1786,"load":79},{"id":23734234407,"name":"Eastbourne - Aerobic 60 4+1","type":"running","start":"2026-07-26 06:08:36","distanceM":8964,"durationS":3599,"load":119.6},{"id":23715764779,"name":"Pool Swim","type":"lap_swimming","start":"2026-07-24 14:53:05","distanceM":150,"durationS":255,"load":1.5},{"id":23715764266,"name":"Elliptical","type":"elliptical","start":"2026-07-24 13:54:53","distanceM":0,"durationS":0,"load":23.4},{"id":23706781470,"name":"Strength","type":"strength_training","start":"2026-07-23 19:16:54","distanceM":0,"durationS":570,"load":4.8},{"id":23702441967,"name":"Eastbourne Running","type":"running","start":"2026-07-23 12:44:31","distanceM":5613,"durationS":2175,"load":112.6},{"id":23687219155,"name":"Treadmill Running","type":"multi_sport","start":"2026-07-22 07:59:18","distanceM":2888,"durationS":3132,"load":null},{"id":23681192349,"name":"Treadmill Running","type":"treadmill_running","start":"2026-07-21 18:09:30","distanceM":4756,"durationS":2101,"load":31.8},{"id":23638574205,"name":"Eastbourne Running","type":"running","start":"2026-07-18 08:20:40","distanceM":7018,"durationS":2700,"load":103.6},{"id":23615301210,"name":"Eastbourne Running","type":"running","start":"2026-07-16 07:26:48","distanceM":4671,"durationS":1860,"load":70.8},{"id":23603949194,"name":"Elliptical","type":"elliptical","start":"2026-07-15 08:12:48","distanceM":0,"durationS":0,"load":57.1},{"id":23592084083,"name":"Hackney Running","type":"running","start":"2026-07-14 10:16:37","distanceM":4931,"durationS":1820,"load":79.3},{"id":23537422448,"name":"Treadmill Running","type":"treadmill_running","start":"2026-07-09 15:41:15","distanceM":2692,"durationS":1145,"load":14.2},{"id":23397705206,"name":"Treadmill Running","type":"treadmill_running","start":"2026-06-27 15:31:29","distanceM":1196,"durationS":555,"load":2.9}],"total":3270,"efforts":[{"start":"2026-12-27 07:45:16","best":{"5000":1732.1300048828125,"10000":3690.594970703125,"21098":8349.658203125,"42195":null}},{"start":"2026-12-26 08:37:41","best":{"5000":1999.2080078125,"10000":null,"21098":null,"42195":null}},{"start":"2026-12-24 11:50:06","best":{"5000":2007.29296875,"10000":null,"21098":null,"42195":null}},{"start":"2026-12-23 06:43:39","best":{"5000":1552.907958984375,"10000":3435.166015625,"21098":null,"42195":null}},{"start":"2026-12-22 10:05:50","best":{"5000":1917.626953125,"10000":null,"21098":null,"42195":null}},{"start":"2026-12-20 09:56:04","best":{"5000":1841.3690185546875,"10000":3720.780029296875,"21098":8377.90625,"42195":null}},{"start":"2026-12-19 08:28:34","best":{"5000":1975.64794921875,"10000":null,"21098":null,"42195":null}},{"start":"2026-12-18 12:13:47","best":{"5000":1972.4439697265625,"10000":3996.3369140625,"21098":null,"42195":null}},{"start":"2026-12-16 10:03:47","best":{"5000":null,"10000":3873.4021424741827,"21098":null,"42195":null}},{"start":"2026-12-15 09:39:53","best":{"5000":1943.613037109375,"10000":null,"21098":null,"42195":null}},{"start":"2026-12-13 08:09:45","best":{"5000":1932.52294921875,"10000":3918.66796875,"21098":null,"42195":null}},{"start":"2026-12-12 08:26:24","best":{"5000":2104.280029296875,"10000":null,"21098":null,"42195":null}},{"start":"2026-12-11 12:06:08","best":{"5000":1973.656005859375,"10000":4079.218994140625,"21098":null,"42195":null}},{"start":"2026-12-09 15:28:52","best":{"5000":1836.27001953125,"10000":null,"21098":null,"42195":null}},{"start":"2026-12-08 05:16:33","best":{"5000":2034.9610595703125,"10000":null,"21098":null,"42195":null}},{"start":"2026-12-06 07:42:02","best":{"5000":1798.333984375,"10000":3653.7080078125,"21098":7850.298828125,"42195":null}},{"start":"2026-12-04 12:48:41","best":{"5000":1986.6820068359375,"10000":3999.552978515625,"21098":null,"42195":null}},{"start":"2026-12-02 10:58:29","best":{"5000":1614.6199951171875,"10000":3529.375,"21098":null,"42195":null}},{"start":"2026-12-01 06:52:15","best":{"5000":2037.510009765625,"10000":null,"21098":null,"42195":null}},{"start":"2026-11-29 07:39:56","best":{"5000":1924.52294921875,"10000":3885.597900390625,"21098":8388.7841796875,"42195":null}},{"start":"2026-11-27 13:18:23","best":{"5000":2029.2950439453125,"10000":4131,"21098":null,"42195":null}},{"start":"2026-11-25 11:33:20","best":{"5000":1866.760986328125,"10000":4149.341796875,"21098":null,"42195":null}},{"start":"2026-11-24 08:30:54","best":{"5000":2045.8599853515625,"10000":null,"21098":null,"42195":null}},{"start":"2026-11-22 07:18:23","best":{"5000":1902.0689697265625,"10000":3913.530029296875,"21098":8414.0986328125,"42195":null}},{"start":"2026-11-20 14:47:41","best":{"5000":1999.5150146484375,"10000":4096.6337890625,"21098":null,"42195":null}},{"start":"2026-11-18 12:15:46","best":{"5000":1892.9100341796875,"10000":null,"21098":null,"42195":null}},{"start":"2026-11-17 12:18:29","best":{"5000":2101.638916015625,"10000":null,"21098":null,"42195":null}},{"start":"2026-11-15 07:25:52","best":{"5000":1818.7850341796875,"10000":3701.85888671875,"21098":8108.8837890625,"42195":null}},{"start":"2026-11-13 11:14:35","best":{"5000":1935.5780029296875,"10000":3914.48095703125,"21098":null,"42195":null}},{"start":"2026-11-11 05:56:37","best":{"5000":1934.947021484375,"10000":3881.363037109375,"21098":null,"42195":null}},{"start":"2026-11-10 12:34:34","best":{"5000":2095.85302734375,"10000":null,"21098":null,"42195":null}},{"start":"2026-11-08 06:33:01","best":{"5000":1948.3330078125,"10000":3917.1708984375,"21098":8835.82421875,"42195":null}},{"start":"2026-11-06 12:30:32","best":{"5000":1976.9849853515625,"10000":null,"21098":null,"42195":null}},{"start":"2026-11-04 11:58:04","best":{"5000":1937.47705078125,"10000":null,"21098":null,"42195":null}},{"start":"2026-11-03 12:14:37","best":{"5000":2063.346923828125,"10000":null,"21098":null,"42195":null}},{"start":"2026-11-01 07:14:40","best":{"5000":1968.9210205078125,"10000":3984.050048828125,"21098":null,"42195":null}},{"start":"2026-10-30 07:33:52","best":{"5000":2122.446044921875,"10000":null,"21098":null,"42195":null}},{"start":"2026-10-28 07:25:26","best":{"5000":1969.7769775390625,"10000":null,"21098":null,"42195":null}},{"start":"2026-10-27 07:38:12","best":{"5000":2388.240966796875,"10000":null,"21098":null,"42195":null}},{"start":"2026-10-25 07:15:38","best":{"5000":1751.3890380859375,"10000":3613.23388671875,"21098":null,"42195":null}},{"start":"2026-10-22 11:41:56","best":{"5000":1918.0269775390625,"10000":3927.804931640625,"21098":null,"42195":null}},{"start":"2026-10-21 13:12:55","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-10-20 11:59:23","best":{"5000":2043.9019775390625,"10000":null,"21098":null,"42195":null}},{"start":"2026-10-18 12:13:01","best":{"5000":1738.9510498046875,"10000":4186.89111328125,"21098":null,"42195":null}},{"start":"2026-10-17 07:48:27","best":{"5000":1739.35498046875,"10000":null,"21098":null,"42195":null}},{"start":"2026-10-11 08:13:58","best":{"5000":1815.0579833984375,"10000":3683.318115234375,"21098":8040.591796875,"42195":18127.94140625}},{"start":"2026-10-10 07:32:24","best":{"5000":1900.282958984375,"10000":null,"21098":null,"42195":null}},{"start":"2026-10-06 15:31:48","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-10-03 13:09:57","best":{"5000":1831.18798828125,"10000":3687.56591796875,"21098":null,"42195":null}},{"start":"2026-10-01 16:06:01","best":{"5000":1878.56396484375,"10000":null,"21098":null,"42195":null}},{"start":"2026-09-29 11:21:13","best":{"5000":1925.2969970703125,"10000":null,"21098":null,"42195":null}},{"start":"2026-09-26 07:04:30","best":{"5000":1938.1689453125,"10000":4002.7958984375,"21098":8594.5380859375,"42195":null}},{"start":"2026-09-24 14:11:53","best":{"5000":1845.009033203125,"10000":null,"21098":null,"42195":null}},{"start":"2026-09-22 11:25:44","best":{"5000":1873.0140380859375,"10000":null,"21098":null,"42195":null}},{"start":"2026-09-19 06:53:03","best":{"5000":1820.241943359375,"10000":3804.18505859375,"21098":8123.56689453125,"42195":null}},{"start":"2026-09-17 16:31:41","best":{"5000":1872.1409912109375,"10000":null,"21098":null,"42195":null}},{"start":"2026-09-12 06:23:23","best":{"5000":1871.1829833984375,"10000":3897.84912109375,"21098":null,"42195":null}},{"start":"2026-09-10 13:10:49","best":{"5000":1770.2020263671875,"10000":null,"21098":null,"42195":null}},{"start":"2026-09-08 13:56:27","best":{"5000":1834.9749755859375,"10000":null,"21098":null,"42195":null}},{"start":"2026-09-05 07:00:59","best":{"5000":1894.177001953125,"10000":3867,"21098":null,"42195":null}},{"start":"2026-09-03 15:27:31","best":{"5000":1816.9320068359375,"10000":null,"21098":null,"42195":null}},{"start":"2026-09-01 12:18:19","best":{"5000":1898.6280517578125,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-29 13:15:10","best":{"5000":1893.050048828125,"10000":3944.01611328125,"21098":null,"42195":null}},{"start":"2026-08-27 07:24:50","best":{"5000":1841.373046875,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-25 06:46:14","best":{"5000":1774.39599609375,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-22 12:01:39","best":{"5000":1801.2049560546875,"10000":3699.81201171875,"21098":null,"42195":null}},{"start":"2026-08-20 13:37:37","best":{"5000":1906.470947265625,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-18 13:16:34","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-15 08:08:42","best":{"5000":1919.31298828125,"10000":4030.8779296875,"21098":null,"42195":null}},{"start":"2026-08-13 10:31:06","best":{"5000":1912.2679443359375,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-11 09:17:54","best":{"5000":2008.5279541015625,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-09 06:52:20","best":{"5000":1992.135009765625,"10000":4231.1728515625,"21098":null,"42195":null}},{"start":"2026-08-06 12:58:30","best":{"5000":1902.282958984375,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-04 11:35:11","best":{"5000":1983.60302734375,"10000":null,"21098":null,"42195":null}},{"start":"2026-08-02 07:24:10","best":{"5000":1932.7020263671875,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-30 07:45:21","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-28 11:29:12","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-26 06:08:36","best":{"5000":1975.4959716796875,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-23 12:44:31","best":{"5000":1916.2080078125,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-21 18:09:30","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-18 08:20:40","best":{"5000":1910.6500244140625,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-16 07:26:48","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-14 10:16:37","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-07-09 15:41:15","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-06-27 15:31:29","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-06-06 07:32:21","best":{"5000":2003.801025390625,"10000":null,"21098":null,"42195":null}},{"start":"2026-06-04 14:12:50","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-05-31 10:00:10","best":{"5000":1418.9320068359375,"10000":null,"21098":null,"42195":null}},{"start":"2026-05-31 09:22:45","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2026-05-28 06:41:40","best":{"5000":1831.2039794921875,"10000":null,"21098":null,"42195":null}},{"start":"2026-05-24 06:48:05","best":{"5000":1780.1810302734375,"10000":3721.989013671875,"21098":null,"42195":null}},{"start":"2026-05-07 14:35:11","best":{"5000":1928.175048828125,"10000":null,"21098":null,"42195":null}},{"start":"2026-04-20 10:39:54","best":{"5000":1854.157958984375,"10000":3856.85302734375,"21098":null,"42195":null}},{"start":"2026-03-09 13:59:49","best":{"5000":1597.14501953125,"10000":3212.22802734375,"21098":null,"42195":null}},{"start":"2025-12-21 08:25:28","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-20 09:01:03","best":{"5000":1378.4820556640625,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-20 08:41:27","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-18 13:20:15","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-16 10:54:05","best":{"5000":1837.1820068359375,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-13 09:01:07","best":{"5000":1355.741943359375,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-13 08:42:58","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-07 13:40:56","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-06 09:00:10","best":{"5000":1534.93505859375,"10000":null,"21098":null,"42195":null}},{"start":"2025-12-06 08:42:16","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2025-11-29 09:01:20","best":{"5000":1417.9969482421875,"10000":null,"21098":null,"42195":null}},{"start":"2025-11-29 08:35:01","best":{"5000":null,"10000":null,"21098":null,"42195":null}},{"start":"2025-11-24 12:06:16","best":{"5000":1619.2049560546875,"10000":3363.8349609375,"21098":null,"42195":null}}],"daily":[{"date":"2026-11-29","bbHigh":82,"bbLow":46,"bbNow":46,"stress":null},{"date":"2026-11-30","bbHigh":null,"bbLow":null,"bbNow":null,"stress":null},{"date":"2026-12-01","bbHigh":84,"bbLow":67,"bbNow":67,"stress":64},{"date":"2026-12-02","bbHigh":63,"bbLow":36,"bbNow":36,"stress":62},{"date":"2026-12-03","bbHigh":null,"bbLow":null,"bbNow":null,"stress":null},{"date":"2026-12-04","bbHigh":56,"bbLow":38,"bbNow":38,"stress":46},{"date":"2026-12-05","bbHigh":50,"bbLow":45,"bbNow":45,"stress":40},{"date":"2026-12-06","bbHigh":84,"bbLow":48,"bbNow":48,"stress":32},{"date":"2026-12-07","bbHigh":null,"bbLow":null,"bbNow":null,"stress":null},{"date":"2026-12-08","bbHigh":87,"bbLow":73,"bbNow":73,"stress":null},{"date":"2026-12-09","bbHigh":43,"bbLow":31,"bbNow":31,"stress":34},{"date":"2026-12-10","bbHigh":null,"bbLow":null,"bbNow":null,"stress":null},{"date":"2026-12-11","bbHigh":59,"bbLow":45,"bbNow":45,"stress":25},{"date":"2026-12-12","bbHigh":79,"bbLow":69,"bbNow":69,"stress":20},{"date":"2026-12-13","bbHigh":82,"bbLow":59,"bbNow":59,"stress":28},{"date":"2026-12-14","bbHigh":null,"bbLow":null,"bbNow":null,"stress":null},{"date":"2026-12-15","bbHigh":79,"bbLow":62,"bbNow":62,"stress":17},{"date":"2026-12-16","bbHigh":81,"bbLow":47,"bbNow":47,"stress":29},{"date":"2026-12-17","bbHigh":null,"bbLow":null,"bbNow":null,"stress":null},{"date":"2026-12-18","bbHigh":79,"bbLow":41,"bbNow":41,"stress":21},{"date":"2026-12-19","bbHigh":82,"bbLow":67,"bbNow":67,"stress":27},{"date":"2026-12-20","bbHigh":70,"bbLow":42,"bbNow":42,"stress":27},{"date":"2026-12-21","bbHigh":75,"bbLow":72,"bbNow":72,"stress":28},{"date":"2026-12-22","bbHigh":71,"bbLow":56,"bbNow":56,"stress":17},{"date":"2026-12-23","bbHigh":88,"bbLow":64,"bbNow":64,"stress":24},{"date":"2026-12-24","bbHigh":61,"bbLow":50,"bbNow":50,"stress":23},{"date":"2026-12-25","bbHigh":null,"bbLow":null,"bbNow":null,"stress":null},{"date":"2026-12-26","bbHigh":78,"bbLow":65,"bbNow":65,"stress":21},{"date":"2026-12-27","bbHigh":82,"bbLow":48,"bbNow":48,"stress":54},{"date":"2026-12-28","bbHigh":null,"bbLow":null,"bbNow":null,"stress":null}],"whoop":[{"date":"2026-10-29","recovery":null,"hrv":null,"rhr":null,"sleep":null},{"date":"2026-10-30","recovery":61,"hrv":43.22085,"rhr":53,"sleep":{"lightMs":9875360,"deepMs":8618310,"remMs":7476360,"awakeMs":4057120,"needMs":28369205,"performance":83,"efficiency":86.7601}},{"date":"2026-10-31","recovery":54,"hrv":41.087204,"rhr":54,"sleep":{"lightMs":12819540,"deepMs":9398350,"remMs":4172270,"awakeMs":3345190,"needMs":28673548,"performance":90,"efficiency":89.148865}},{"date":"2026-11-01","recovery":67,"hrv":45.162086,"rhr":53,"sleep":{"lightMs":12482600,"deepMs":8194270,"remMs":4053120,"awakeMs":3983180,"needMs":29504617,"performance":85,"efficiency":86.371346}},{"date":"2026-11-02","recovery":54,"hrv":42.55177,"rhr":51,"sleep":{"lightMs":14710680,"deepMs":8468340,"remMs":3123180,"awakeMs":3329110,"needMs":32239012,"performance":83,"efficiency":90.49656}},{"date":"2026-11-03","recovery":53,"hrv":40.52549,"rhr":52,"sleep":{"lightMs":12520550,"deepMs":8437330,"remMs":7535350,"awakeMs":1927130,"needMs":31102737,"performance":87,"efficiency":94.05767}},{"date":"2026-11-04","recovery":43,"hrv":37.46293,"rhr":53,"sleep":{"lightMs":11603360,"deepMs":9726410,"remMs":6212280,"awakeMs":3451190,"needMs":26998792,"performance":90,"efficiency":88.8647}},{"date":"2026-11-05","recovery":49,"hrv":39.749493,"rhr":52,"sleep":{"lightMs":15764650,"deepMs":6818240,"remMs":5643350,"awakeMs":1062990,"needMs":27435786,"performance":96,"efficiency":96.50908}},{"date":"2026-11-06","recovery":84,"hrv":47.619217,"rhr":51,"sleep":{"lightMs":14262680,"deepMs":6875230,"remMs":5763260,"awakeMs":2132050,"needMs":30045243,"performance":89,"efficiency":92.65652}},{"date":"2026-11-07","recovery":47,"hrv":37.48589,"rhr":51,"sleep":{"lightMs":14721730,"deepMs":8134290,"remMs":6511320,"awakeMs":2701050,"needMs":27677275,"performance":87,"efficiency":91.57722}},{"date":"2026-11-08","recovery":79,"hrv":46.053257,"rhr":51,"sleep":{"lightMs":16877520,"deepMs":6723250,"remMs":2882270,"awakeMs":2948150,"needMs":28119469,"performance":86,"efficiency":90.4624}},{"date":"2026-11-09","recovery":85,"hrv":46.737324,"rhr":50,"sleep":{"lightMs":11410460,"deepMs":6935300,"remMs":7447350,"awakeMs":5836160,"needMs":29961623,"performance":78,"efficiency":82.12203}},{"date":"2026-11-10","recovery":92,"hrv":50.86752,"rhr":52,"sleep":{"lightMs":13607770,"deepMs":7057240,"remMs":4833240,"awakeMs":2163110,"needMs":28339207,"performance":85,"efficiency":92.18003}},{"date":"2026-11-11","recovery":49,"hrv":40.29084,"rhr":53,"sleep":{"lightMs":11410580,"deepMs":6997180,"remMs":5282340,"awakeMs":1844010,"needMs":28885361,"performance":81,"efficiency":93.26037}},{"date":"2026-11-12","recovery":75,"hrv":48.665367,"rhr":52,"sleep":{"lightMs":9636490,"deepMs":7747290,"remMs":7835460,"awakeMs":2191000,"needMs":31980754,"performance":84,"efficiency":94.48508}},{"date":"2026-11-13","recovery":56,"hrv":43.26005,"rhr":55,"sleep":{"lightMs":11917690,"deepMs":8860250,"remMs":5675220,"awakeMs":2450060,"needMs":33502476,"performance":83,"efficiency":91.86969}},{"date":"2026-11-14","recovery":73,"hrv":47.089695,"rhr":54,"sleep":{"lightMs":15989760,"deepMs":7266250,"remMs":5135180,"awakeMs":3694170,"needMs":29830155,"performance":86,"efficiency":88.486435}},{"date":"2026-11-15","recovery":65,"hrv":45.309933,"rhr":54,"sleep":{"lightMs":18166710,"deepMs":6187130,"remMs":4172240,"awakeMs":3562180,"needMs":27806855,"performance":93,"efficiency":90.566864}},{"date":"2026-11-16","recovery":52,"hrv":41.295666,"rhr":52,"sleep":{"lightMs":15915600,"deepMs":5855220,"remMs":7204510,"awakeMs":2148000,"needMs":31188530,"performance":95,"efficiency":93.32331}},{"date":"2026-11-17","recovery":62,"hrv":43.508915,"rhr":56,"sleep":{"lightMs":18286810,"deepMs":4024170,"remMs":2551120,"awakeMs":4442060,"needMs":30507630,"performance":85,"efficiency":89.50877}},{"date":"2026-11-18","recovery":63,"hrv":41.728947,"rhr":53,"sleep":{"lightMs":14801590,"deepMs":7987410,"remMs":6337230,"awakeMs":2358120,"needMs":27899546,"performance":93,"efficiency":93.00053}},{"date":"2026-11-19","recovery":63,"hrv":42.306625,"rhr":56,"sleep":{"lightMs":13203510,"deepMs":7026300,"remMs":7081360,"awakeMs":1285060,"needMs":28760577,"performance":92,"efficiency":96.192406}},{"date":"2026-11-20","recovery":83,"hrv":45.572754,"rhr":55,"sleep":{"lightMs":10778410,"deepMs":6816240,"remMs":6454290,"awakeMs":1107120,"needMs":30056740,"performance":85,"efficiency":96.15322}},{"date":"2026-11-21","recovery":98,"hrv":52.904182,"rhr":52,"sleep":{"lightMs":11041590,"deepMs":10595350,"remMs":7323290,"awakeMs":2431090,"needMs":33138092,"performance":84,"efficiency":92.346695}},{"date":"2026-11-22","recovery":53,"hrv":39.07503,"rhr":52,"sleep":{"lightMs":10836540,"deepMs":8346240,"remMs":3964110,"awakeMs":2670170,"needMs":26807311,"performance":85,"efficiency":92.7766}},{"date":"2026-11-23","recovery":71,"hrv":43.65175,"rhr":54,"sleep":{"lightMs":10239450,"deepMs":9428410,"remMs":6277190,"awakeMs":3066170,"needMs":35106559,"performance":83,"efficiency":89.7218}},{"date":"2026-11-24","recovery":96,"hrv":53.810856,"rhr":52,"sleep":{"lightMs":11707640,"deepMs":7718300,"remMs":6875170,"awakeMs":3291050,"needMs":29343039,"performance":87,"efficiency":89.02301}},{"date":"2026-11-25","recovery":70,"hrv":43.755848,"rhr":52,"sleep":{"lightMs":12840570,"deepMs":8075410,"remMs":6487340,"awakeMs":2370080,"needMs":32357053,"performance":85,"efficiency":92.039604}},{"date":"2026-11-26","recovery":60,"hrv":42.082363,"rhr":54,"sleep":{"lightMs":9637340,"deepMs":7597290,"remMs":7324290,"awakeMs":2011140,"needMs":29683132,"performance":83,"efficiency":92.43081}},{"date":"2026-11-27","recovery":58,"hrv":42.022884,"rhr":54,"sleep":{"lightMs":12459590,"deepMs":8106250,"remMs":7025440,"awakeMs":1687010,"needMs":29370954,"performance":90,"efficiency":94.645325}},{"date":"2026-11-28","recovery":78,"hrv":48.38268,"rhr":54,"sleep":{"lightMs":10599450,"deepMs":8738400,"remMs":9548570,"awakeMs":3103060,"needMs":29779292,"performance":90,"efficiency":90.66537}},{"date":"2026-11-29","recovery":63,"hrv":41.830746,"rhr":54,"sleep":{"lightMs":13659590,"deepMs":7719350,"remMs":8499280,"awakeMs":2740240,"needMs":27452091,"performance":97,"efficiency":92.047806}},{"date":"2026-11-30","recovery":70,"hrv":44.863857,"rhr":55,"sleep":{"lightMs":11400640,"deepMs":6366180,"remMs":5736230,"awakeMs":4338130,"needMs":30200733,"performance":82,"efficiency":84.921555}},{"date":"2026-12-01","recovery":62,"hrv":42.217674,"rhr":54,"sleep":{"lightMs":11319410,"deepMs":9187370,"remMs":8166400,"awakeMs":2573170,"needMs":30227464,"performance":96,"efficiency":92.27283}},{"date":"2026-12-02","recovery":97,"hrv":53.22173,"rhr":53,"sleep":{"lightMs":12030410,"deepMs":8525370,"remMs":5346260,"awakeMs":2911110,"needMs":28497320,"performance":94,"efficiency":89.89659}},{"date":"2026-12-03","recovery":82,"hrv":46.54846,"rhr":52,"sleep":{"lightMs":12213450,"deepMs":8763240,"remMs":6150410,"awakeMs":2393180,"needMs":31399610,"performance":91,"efficiency":92.52939}},{"date":"2026-12-04","recovery":61,"hrv":42.020424,"rhr":55,"sleep":{"lightMs":14473670,"deepMs":7745330,"remMs":7143280,"awakeMs":3435230,"needMs":32674403,"performance":88,"efficiency":89.890465}},{"date":"2026-12-05","recovery":48,"hrv":39.53244,"rhr":57,"sleep":{"lightMs":12071480,"deepMs":8107280,"remMs":9244440,"awakeMs":4810300,"needMs":29883411,"performance":84,"efficiency":86.03901}},{"date":"2026-12-06","recovery":68,"hrv":43.34426,"rhr":54,"sleep":{"lightMs":19972990,"deepMs":5705170,"remMs":6877220,"awakeMs":4443400,"needMs":29405237,"performance":82,"efficiency":87.99042}},{"date":"2026-12-07","recovery":88,"hrv":49.91995,"rhr":51,"sleep":{"lightMs":14679710,"deepMs":6696140,"remMs":6487350,"awakeMs":2989010,"needMs":31141456,"performance":86,"efficiency":92.15786}},{"date":"2026-12-08","recovery":82,"hrv":47.607204,"rhr":52,"sleep":{"lightMs":11496510,"deepMs":7507240,"remMs":4923290,"awakeMs":2252050,"needMs":30351214,"performance":81,"efficiency":91.39752}},{"date":"2026-12-09","recovery":83,"hrv":49.501827,"rhr":51,"sleep":{"lightMs":10779400,"deepMs":7445350,"remMs":6694410,"awakeMs":2404060,"needMs":28591100,"performance":84,"efficiency":93.88499}},{"date":"2026-12-10","recovery":48,"hrv":41.162865,"rhr":53,"sleep":{"lightMs":7087350,"deepMs":8798400,"remMs":6603220,"awakeMs":1659060,"needMs":30530333,"performance":83,"efficiency":94.93011}},{"date":"2026-12-11","recovery":59,"hrv":42.84817,"rhr":56,"sleep":{"lightMs":9265530,"deepMs":6097220,"remMs":7557350,"awakeMs":2311060,"needMs":30898312,"performance":86,"efficiency":90.840454}},{"date":"2026-12-12","recovery":42,"hrv":37.890877,"rhr":54,"sleep":{"lightMs":9429360,"deepMs":8436380,"remMs":6216170,"awakeMs":1469180,"needMs":33890047,"performance":85,"efficiency":94.911224}},{"date":"2026-12-13","recovery":78,"hrv":47.499218,"rhr":54,"sleep":{"lightMs":14407610,"deepMs":8467400,"remMs":4776150,"awakeMs":2428110,"needMs":35879583,"performance":84,"efficiency":92.191185}},{"date":"2026-12-14","recovery":74,"hrv":48.480457,"rhr":52,"sleep":{"lightMs":15252650,"deepMs":7326350,"remMs":4654280,"awakeMs":1202000,"needMs":30509940,"performance":90,"efficiency":96.28416}},{"date":"2026-12-15","recovery":67,"hrv":46.008266,"rhr":54,"sleep":{"lightMs":11743410,"deepMs":6815180,"remMs":6448390,"awakeMs":2414120,"needMs":32405210,"performance":87,"efficiency":91.533264}},{"date":"2026-12-16","recovery":61,"hrv":43.693974,"rhr":51,"sleep":{"lightMs":8943500,"deepMs":8316230,"remMs":5253240,"awakeMs":1195060,"needMs":29363486,"performance":82,"efficiency":95.78752}},{"date":"2026-12-17","recovery":74,"hrv":45.141075,"rhr":52,"sleep":{"lightMs":15281700,"deepMs":7657250,"remMs":5736330,"awakeMs":3811070,"needMs":31580060,"performance":83,"efficiency":88.75776}},{"date":"2026-12-18","recovery":75,"hrv":46.52088,"rhr":51,"sleep":{"lightMs":11260500,"deepMs":6424340,"remMs":6304290,"awakeMs":2472070,"needMs":28331473,"performance":85,"efficiency":91.9469}},{"date":"2026-12-19","recovery":54,"hrv":42.48401,"rhr":51,"sleep":{"lightMs":8675340,"deepMs":9789500,"remMs":6908330,"awakeMs":1340060,"needMs":32460730,"performance":84,"efficiency":95.91347}},{"date":"2026-12-20","recovery":57,"hrv":43.87828,"rhr":54,"sleep":{"lightMs":15763480,"deepMs":8407340,"remMs":5885330,"awakeMs":3065060,"needMs":32794027,"performance":83,"efficiency":90.74593}},{"date":"2026-12-21","recovery":66,"hrv":45.106678,"rhr":50,"sleep":{"lightMs":11110520,"deepMs":9669390,"remMs":3662220,"awakeMs":1364000,"needMs":28957914,"performance":83,"efficiency":95.431854}},{"date":"2026-12-22","recovery":96,"hrv":53.921474,"rhr":51,"sleep":{"lightMs":13332500,"deepMs":6487170,"remMs":6753390,"awakeMs":2738180,"needMs":29141957,"performance":86,"efficiency":90.949936}},{"date":"2026-12-23","recovery":80,"hrv":48.29234,"rhr":52,"sleep":{"lightMs":9907520,"deepMs":7746250,"remMs":5561330,"awakeMs":1806060,"needMs":29148218,"performance":85,"efficiency":93.12801}},{"date":"2026-12-24","recovery":63,"hrv":43.835754,"rhr":53,"sleep":{"lightMs":13126360,"deepMs":7565340,"remMs":6483430,"awakeMs":2388010,"needMs":35079571,"performance":86,"efficiency":92.25312}},{"date":"2026-12-25","recovery":83,"hrv":49.266262,"rhr":53,"sleep":{"lightMs":13601400,"deepMs":6396290,"remMs":7480300,"awakeMs":4174170,"needMs":28898927,"performance":82,"efficiency":86.81237}},{"date":"2026-12-26","recovery":95,"hrv":54.31842,"rhr":53,"sleep":{"lightMs":13330740,"deepMs":8588290,"remMs":5854180,"awakeMs":5399170,"needMs":27514949,"performance":84,"efficiency":84.63216}},{"date":"2026-12-27","recovery":null,"hrv":null,"rhr":null,"sleep":null},{"date":"2026-12-28","recovery":88,"hrv":49.540287,"rhr":50,"sleep":{"lightMs":13663850,"deepMs":8017160,"remMs":6664360,"awakeMs":2375000,"needMs":26783446,"performance":81,"efficiency":94.116356}}]};
+
+const RACE_START = new Date(Date.UTC(2027, 2, 7, 0, 10)); // Tokyo Marathon, 09:10 JST
+const DAY = 86400000;
+const C = { green: "#3ddc84", cyan: "#4fd8ff", amber: "#ffd23f", red: "#ff4d4d", violet: "#b99bff", ink3: "#7c89a8", orange: "#ff6a1a" };
+const SPORTS = [
+  { label: "Run", color: C.green, test: (t) => /run/.test(t) },
+  { label: "Bike", color: C.cyan, test: (t) => /cycl|bik|ride/.test(t) },
+  { label: "Lift", color: C.amber, test: (t) => /strength|weight/.test(t) },
+  { label: "Swim", color: C.violet, test: (t) => /swim/.test(t) },
+  { label: "Other", color: "#8b93a8", test: () => true },
+];
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const NS = "http://www.w3.org/2000/svg";
+const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); parent?.appendChild(e); return e; };
+const parseLocal = (s) => { const [d, t = "0:0"] = s.split(" "); const [y, m, dd] = d.split("-").map(Number); const [h, mi] = t.split(":").map(Number); return new Date(y, m - 1, dd, h, mi); };
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+const day0 = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const mondayOf = (d) => { const x = day0(d); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+const fmtShort = (d) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+const fmtPace = (secPerKm) => `${Math.floor(secPerKm / 60)}:${String(Math.round(secPerKm % 60)).padStart(2, "0")}`;
+const fmtHM = (s) => `${Math.floor(s / 3600)}h ${String(Math.round((s % 3600) / 60)).padStart(2, "0")}m`;
+const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null);
+const sd = (a) => { const m = mean(a); return a.length > 1 ? Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)) : 0; };
+const signed = (v, d = 0) => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v).toFixed(d);
+
+if (!DATA) {
+  document.body.insertAdjacentHTML("beforeend", `<p class="fatal">No data embedded. Open through the dashboard server: <a href="http://localhost:3000/commander.html">http://localhost:3000/commander.html</a>, which also saves a copy you can double-click in the project's snapshots folder.</p>`);
+  throw new Error("no data");
+}
+
+// ---------- model
+const now = new Date(DATA.generated); // a snapshot describes the moment it was taken
+const today = day0(now);
+const acts = DATA.activities.map((a) => ({ ...a, date: parseLocal(a.start), sport: SPORTS.find((s) => s.test(a.type)) })).sort((a, b) => a.date - b.date);
+const last30 = Array.from({ length: 30 }, (_, i) => ymd(new Date(today - (29 - i) * DAY)));
+const wh = new Map((DATA.whoop || []).map((d) => [d.date, d]));
+const gd = new Map(DATA.daily.map((d) => [d.date, d]));
+const series = (get) => last30.map((d) => { const v = get(d); return v == null || Number.isNaN(v) ? null : v; });
+const lastOf = (arr) => { for (let i = arr.length - 1; i >= 0; i--) if (arr[i] != null) return [arr[i], i]; return [null, -1]; };
+const agoLabel = (i) => (i === 29 ? "today" : i === 28 ? "yesterday" : fmtShort(new Date(last30[i])));
+
+// Fitness / Fatigue / Form from daily load
+const loadByDay = new Map();
+for (const a of acts) if (a.load) { const k = ymd(a.date); loadByDay.set(k, (loadByDay.get(k) || 0) + a.load); }
+const pmc = Array.from({ length: 120 }, (_, i) => {
+  const d = new Date(today - (119 - i) * DAY);
+  const avg = (n) => { let s = 0; for (let j = 0; j < n; j++) s += loadByDay.get(ymd(new Date(d - j * DAY))) || 0; return s / n; };
+  const fit = avg(42), fat = avg(7);
+  return { d, fit, fat, form: fit - fat };
+});
+
+// TrainingPeaks plan: sessions still to do, today onwards. The forecast assumes you do
+// exactly these (at your usual load for that kind of session) and nothing else.
+const PLAN = DATA.plan?.connected ? DATA.plan.items : [];
+const ahead = PLAN.filter((p) => !p.done && p.date >= ymd(today));
+const planLoad = new Map(loadByDay);
+for (const p of ahead) if (p.estLoad) planLoad.set(p.date, (planLoad.get(p.date) || 0) + p.estLoad);
+const lastPlanDay = ahead.length ? parseLocal(ahead.at(-1).date) : null;
+const forecast = lastPlanDay ? Array.from({ length: Math.round((lastPlanDay - today) / DAY) }, (_, i) => {
+  const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() + i + 1);
+  const avg = (n) => { let s = 0; for (let j = 0; j < n; j++) s += planLoad.get(ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() - j))) || 0; return s / n; };
+  const fit = avg(42), fat = avg(7);
+  return { d, fit, fat, form: fit - fat, plan: true };
+}) : [];
+const pmcAll = [...pmc, ...forecast];
+
+// VO2 max estimate (Daniels VDOT) from the best 5K/10K/half effort in the 90 days before each day
+function vdot(distM, secs) {
+  const t = secs / 60, v = distM / t;
+  const vo2 = -4.6 + 0.182258 * v + 0.000104 * v * v;
+  const pct = 0.8 + 0.1894393 * Math.exp(-0.012778 * t) + 0.2989558 * Math.exp(-0.1932605 * t);
+  return vo2 / pct;
+}
+const efforts = DATA.efforts.flatMap((r) => [5000, 10000, 21098].filter((d) => r.best?.[d]).map((d) => ({ date: parseLocal(r.start), v: vdot(d, r.best[d]), d })));
+const vdotOn = (dayStr) => { const end = new Date(dayStr).getTime() + DAY, start = end - 90 * DAY; const e = efforts.filter((x) => x.date >= start && x.date < end); return e.length ? Math.max(...e.map((x) => x.v)) : null; };
+
+// ---------- tiles
+const tiles = [];
+{
+  // Body Battery (Garmin); WHOOP recovery alongside since the watch isn't worn every night
+  const bb = series((d) => gd.get(d)?.bbHigh);
+  const t = gd.get(last30[29]);
+  const [lastBB, iBB] = lastOf(series((d) => gd.get(d)?.bbNow));
+  const rec = series((d) => wh.get(d)?.recovery);
+  const [lastRec] = lastOf(rec);
+  tiles.push({ key: "bb", title: "Body Battery", src: "garmin", val: lastBB ?? "–", unit: "/100", spark: bb, color: C.green,
+    st: lastBB == null ? null : lastBB >= 60 ? "good" : lastBB >= 30 ? "warn" : "bad",
+    sub: lastBB == null ? "No reading in 30 days" : `${iBB === 29 ? "now" : agoLabel(iBB)} · high ${t?.bbHigh ?? "–"} low ${t?.bbLow ?? "–"}${lastRec != null ? `<br>WHOOP recovery ${lastRec}%` : ""}`,
+    sparkNote: "daily high", missing: bb.filter((v) => v == null).length });
+
+  // HRV (WHOOP; Garmin has no overnight HRV for you), baseline = mean ± 1 SD of the 30 nights before
+  const hrv = series((d) => wh.get(d)?.hrv);
+  const [lastHrv, iH] = lastOf(hrv);
+  const prior = [...wh.values()].filter((d) => d.hrv != null && d.date < last30[iH]).slice(-30).map((d) => d.hrv);
+  const base = prior.length >= 7 ? [mean(prior) - sd(prior), mean(prior) + sd(prior)] : null;
+  const pos = lastHrv == null || !base ? null : lastHrv < base[0] ? "below" : lastHrv > base[1] ? "above" : "within";
+  tiles.push({ key: "hrv", title: "HRV · last night", src: "whoop", val: lastHrv == null ? "–" : Math.round(lastHrv), unit: "ms", spark: hrv, band: base, color: C.violet,
+    st: pos == null ? null : pos === "below" ? "bad" : "good", pos, base,
+    sub: lastHrv == null ? "Connect WHOOP on the dashboard" : base ? `baseline ${Math.round(base[0])}–${Math.round(base[1])} ms · <span class="tag" style="color:${pos === "below" ? C.red : C.green}">${pos === "below" ? "▼" : "●"} ${pos}</span>` : "building baseline" });
+
+  // Resting HR (WHOOP; Garmin's daily RHR is unreliable without overnight wear) vs 7-day average
+  const rhr = series((d) => wh.get(d)?.rhr);
+  const [lastRhr, iR] = lastOf(rhr);
+  const prev7 = rhr.slice(Math.max(0, iR - 7), iR).filter((v) => v != null);
+  const dR = lastRhr != null && prev7.length >= 3 ? lastRhr - mean(prev7) : null;
+  tiles.push({ key: "rhr", title: "Resting HR", src: "whoop", val: lastRhr ?? "–", unit: "bpm", spark: rhr, color: C.red, d: dR,
+    st: dR == null ? null : dR >= 4 ? "bad" : dR >= 2 ? "warn" : "good",
+    sub: dR == null ? "Connect WHOOP on the dashboard" : `${signed(dR, 1)} vs 7-day avg ${mean(prev7).toFixed(1)}` });
+
+  // Sleep (WHOOP): time asleep + sleep performance score
+  const asleep = (d) => { const s = wh.get(d)?.sleep; return s && s.lightMs != null ? (s.lightMs + s.deepMs + s.remMs) / 3600000 : null; };
+  const sl = series(asleep);
+  const [lastSl, iS] = lastOf(sl);
+  const ss = wh.get(last30[iS])?.sleep;
+  tiles.push({ key: "sleep", title: "Sleep", src: "whoop", val: lastSl == null ? "–" : fmtHM(lastSl * 3600), unit: "", spark: sl, color: C.cyan, score: ss?.performance,
+    need: ss?.needMs ? ss.needMs / 3600000 : null,
+    st: ss?.performance == null ? null : ss.performance >= 85 ? "good" : ss.performance >= 70 ? "warn" : "bad",
+    sub: lastSl == null ? "Connect WHOOP on the dashboard" : `score ${ss?.performance ?? "–"}%${ss?.needMs ? ` · needed ${fmtHM(ss.needMs / 1000)}` : ""}${ss?.efficiency ? `<br>efficiency ${Math.round(ss.efficiency)}%` : ""}` });
+
+  // Stress (Garmin only; WHOOP's API has no stress score)
+  const st = series((d) => gd.get(d)?.stress);
+  const [lastSt, iSt] = lastOf(st);
+  const word = (v) => (v <= 25 ? "rest" : v <= 50 ? "low" : v <= 75 ? "medium" : "high");
+  tiles.push({ key: "stress", title: "Stress", src: "garmin", val: lastSt ?? "–", unit: "/100", spark: st, color: C.amber,
+    st: lastSt == null ? null : lastSt <= 50 ? "good" : lastSt <= 75 ? "warn" : "bad",
+    sub: lastSt == null ? "Not enough wear time" : `${word(lastSt)} · ${iSt === 29 ? "today" : agoLabel(iSt)} average${st.filter((v) => v == null).length > 10 ? `<br>${st.filter((v) => v != null).length} of 30 days measured` : ""}`, missing: st.filter((v) => v == null).length });
+
+  // Fitness age isn't in Garmin's personal API; show the VO2 max estimate from race-like efforts instead
+  const vd = last30.map(vdotOn);
+  const [lastVd] = lastOf(vd);
+  tiles.push({ key: "vo2", title: "VO₂ max · est.", src: "est", val: lastVd == null ? "–" : lastVd.toFixed(1), unit: "VO₂", spark: vd, color: C.green,
+    sub: `Fitness age isn't in Garmin's API. Estimated from your best 5K–half effort in 90 days` });
+}
+
+function renderTiles() {
+  $("#tiles").innerHTML = tiles.map((t) => `
+    <article class="panel tile" data-key="${t.key}">
+      <div class="label"><span>${t.title}</span><span class="src ${t.src}">${t.src === "est" ? "ESTIMATE" : t.src.toUpperCase()}</span></div>
+      <div class="big" style="color:${t.st === "bad" ? C.red : t.st === "warn" ? C.amber : "var(--ink)"}">${esc(t.val)}${t.unit ? `<small>${t.unit}</small>` : ""}</div>
+      <div class="sub">${t.sub}</div>
+      <div class="spark" aria-label="${t.title}, last 30 days"></div>
+    </article>`).join("");
+  for (const t of tiles) sparkline($(`[data-key="${t.key}"] .spark`), t);
+}
+
+function sparkline(box, t) {
+  const w = box.clientWidth, h = box.clientHeight, vals = t.spark;
+  const nums = vals.filter((v) => v != null);
+  if (!nums.length) { box.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><text x="0" y="${h - 6}" fill="${C.ink3}" font-size="10.5" font-family="inherit">no data in 30 days</text></svg>`; return; }
+  let lo = Math.min(...nums, ...(t.band || [])), hi = Math.max(...nums, ...(t.band || []));
+  if (hi - lo < 1e-6) { lo -= 1; hi += 1; }
+  const pad = (hi - lo) * 0.12; lo -= pad; hi += pad;
+  const x = (i) => (i / 29) * (w - 4) + 2, y = (v) => h - 2 - ((v - lo) / (hi - lo)) * (h - 4);
+  const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, preserveAspectRatio: "none" }, null);
+  if (t.band) el("rect", { x: 0, y: y(t.band[1]), width: w, height: y(t.band[0]) - y(t.band[1]), fill: t.color, opacity: 0.12, rx: 2 }, svg);
+  // line breaks at missing days
+  let d = "", pen = false;
+  vals.forEach((v, i) => { if (v == null) { pen = false; return; } d += `${pen ? "L" : "M"}${x(i).toFixed(1)},${y(v).toFixed(1)}`; pen = true; });
+  el("path", { d, fill: "none", stroke: t.color, "stroke-width": 1.6, "stroke-linejoin": "round", "stroke-linecap": "round", style: `filter:drop-shadow(0 0 3px ${t.color}88)` }, svg);
+  vals.forEach((v, i) => { const lone = v != null && vals[i - 1] == null && vals[i + 1] == null; if (lone) el("circle", { cx: x(i), cy: y(v), r: 1.6, fill: t.color }, svg); });
+  const [lv, li] = lastOf(vals);
+  el("circle", { cx: x(li), cy: y(lv), r: 3, fill: t.color, stroke: "#05060a", "stroke-width": 1.5 }, svg);
+  box.replaceChildren(svg);
+  // hover: value for the day under the pointer
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  const fmt = (v) => (t.key === "sleep" ? fmtHM(v * 3600) : t.key === "vo2" ? v.toFixed(1) : Math.round(v));
+  box.onpointermove = (e) => {
+    const r = box.getBoundingClientRect(), i = Math.max(0, Math.min(29, Math.round(((e.clientX - r.left - 2) / (w - 4)) * 29)));
+    tip.innerHTML = `${fmtShort(new Date(last30[i]))} · <b>${vals[i] == null ? "no data" : fmt(vals[i]) + (t.unit && t.unit !== "VO₂" ? " " + t.unit.replace("/100", "") : "")}</b>`;
+    tip.style.left = `${x(i)}px`; tip.style.top = `${vals[i] == null ? h / 2 : y(vals[i])}px`; tip.hidden = false;
+  };
+  box.onpointerleave = () => (tip.hidden = true);
+}
+
+// ---------- charts
+const M = { t: 10, r: 10, b: 22, l: 38 };
+function niceTicks(lo, hi, n = 4) {
+  const span = hi - lo, step0 = span / n, mag = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((s) => s >= step0);
+  const out = []; for (let v = Math.floor(lo / step) * step; ; v += step) { out.push(+v.toFixed(6)); if (v >= hi - 1e-9) break; }
+  return out; // first tick at or below lo, last at or above hi
+}
+function frame(box, h) {
+  const w = box.clientWidth;
+  box.innerHTML = "";
+  const svg = el("svg", { viewBox: `0 0 ${w} ${h}`, height: h }, box);
+  const tip = document.createElement("div"); tip.className = "tip"; tip.hidden = true; box.appendChild(tip);
+  return { svg, tip, w, h, iw: w - M.l - M.r, ih: h - M.t - M.b };
+}
+
+function pmcChart() {
+  const box = $("#pmc"), f = frame(box, innerWidth < 640 ? 200 : 240);
+  const N = pmcAll.length, last = pmc.length - 1;
+  const all = pmcAll.flatMap((p) => [p.fit, p.fat, p.form]);
+  const ticks = niceTicks(Math.min(0, ...all), Math.max(...all) * 1.05);
+  const lo = Math.min(ticks[0], Math.min(...all)), hi = Math.max(ticks.at(-1), Math.max(...all));
+  const x = (i) => M.l + (i / (N - 1)) * f.iw, y = (v) => M.t + f.ih - ((v - lo) / (hi - lo)) * f.ih;
+  if (forecast.length) {
+    el("rect", { x: x(last), y: M.t, width: x(N - 1) - x(last) + 4, height: f.ih, fill: "#ffb020", opacity: 0.06 }, f.svg);
+    el("text", { x: x(last) + 4, y: M.t + 10, fill: C.amber, "font-size": 10 }, f.svg).textContent = "PLAN";
+  }
+  const g = el("g", { class: "grid" }, f.svg);
+  for (const t of ticks) { el("line", { x1: M.l, x2: M.l + f.iw, y1: y(t), y2: y(t) }, g); el("text", { x: M.l - 6, y: y(t) + 3.5, "text-anchor": "end" }, f.svg).textContent = t; }
+  el("line", { class: "zero", x1: M.l, x2: M.l + f.iw, y1: y(0), y2: y(0) }, f.svg);
+  // month ticks
+  pmcAll.forEach((p, i) => { if (p.d.getDate() === 1) el("text", { x: x(i), y: f.h - 6, "text-anchor": "middle" }, f.svg).textContent = p.d.toLocaleDateString("en-GB", { month: "short" }); });
+  // form as bars around zero
+  const bw = Math.max(1, f.iw / N - 1);
+  pmcAll.forEach((p, i) => {
+    const top = y(Math.max(0, p.form)), bot = y(Math.min(0, p.form));
+    if (bot - top > 0.3) el("rect", { x: x(i) - bw / 2, y: top, width: bw, height: bot - top, fill: p.form >= 0 ? C.green : C.red, opacity: p.plan ? 0.25 : 0.55 }, f.svg);
+  });
+  const path = (pts, key) => pts.map(([p, i], k) => `${k ? "L" : "M"}${x(i).toFixed(1)},${y(p[key]).toFixed(1)}`).join("");
+  const line = (key, color) => {
+    el("path", { d: path(pmc.map((p, i) => [p, i]), key), fill: "none", stroke: color, "stroke-width": 2, "stroke-linejoin": "round", style: `filter:drop-shadow(0 0 4px ${color}aa)` }, f.svg);
+    if (forecast.length) el("path", { d: path(pmcAll.slice(last).map((p, k) => [p, last + k]), key), fill: "none", stroke: color, "stroke-width": 2, "stroke-dasharray": "4 3", opacity: 0.9 }, f.svg);
+  };
+  line("fat", C.violet); line("fit", C.cyan);
+  const cross = el("line", { x1: 0, x2: 0, y1: M.t, y2: M.t + f.ih, stroke: "#ffffff33", visibility: "hidden" }, f.svg);
+  const hit = el("rect", { class: "hit", x: M.l, y: M.t, width: f.iw, height: f.ih }, f.svg);
+  hit.addEventListener("pointermove", (e) => {
+    const r = f.svg.getBoundingClientRect(), i = Math.max(0, Math.min(N - 1, Math.round(((e.clientX - r.left - M.l) / f.iw) * (N - 1)))), p = pmcAll[i];
+    cross.setAttribute("x1", x(i)); cross.setAttribute("x2", x(i)); cross.setAttribute("visibility", "visible");
+    f.tip.innerHTML = `${fmtShort(p.d)}${p.plan ? ` · <span style="color:${C.amber}">forecast</span>` : ""}<br><span style="color:${C.cyan}">fitness</span> ${p.fit.toFixed(0)} · <span style="color:${C.violet}">fatigue</span> ${p.fat.toFixed(0)} · form <b style="color:${p.form >= 0 ? C.green : C.red}">${signed(p.form)}</b>`;
+    f.tip.style.left = `${Math.min(Math.max(x(i), 120), f.w - 120)}px`; f.tip.style.top = `${M.t + 8}px`; f.tip.style.transform = "translate(-50%, 0)"; f.tip.hidden = false;
+  });
+  hit.addEventListener("pointerleave", () => { f.tip.hidden = true; cross.setAttribute("visibility", "hidden"); });
+  const p = pmc.at(-1), p28 = pmc.at(-29);
+  $("#pmc-readout").innerHTML = `Today: fitness <b style="color:${C.cyan}">${p.fit.toFixed(0)}</b> (${signed(p.fit - p28.fit)} in 4 weeks) · fatigue <b style="color:${C.violet}">${p.fat.toFixed(0)}</b> · form <b style="color:${p.form >= 0 ? C.green : C.red}">${signed(p.form)}</b> · ${p.form < -30 ? "overreaching" : p.form < -10 ? "loaded, productive if planned" : p.form > 20 ? "very fresh, fitness fading" : "fresh"}` +
+    (forecast.length ? (() => { const q = forecast.at(-1); return `<br>If you complete the plan to ${q.d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}: fitness <b style="color:${C.cyan}">${q.fit.toFixed(0)}</b> (${signed(q.fit - p.fit)}) · fatigue <b style="color:${C.violet}">${q.fat.toFixed(0)}</b> · form <b style="color:${q.form >= 0 ? C.green : C.red}">${signed(q.form)}</b>. Loads are estimates from your recent sessions of the same kind.`; })() : "");
+}
+
+const thisMon = mondayOf(now);
+const weeks16 = Array.from({ length: 16 }, (_, i) => {
+  const start = new Date(thisMon - (15 - i) * 7 * DAY), end = new Date(start.getTime() + 7 * DAY);
+  const r = acts.filter((a) => a.sport.label === "Run" && a.date >= start && a.date < end);
+  return { start, km: r.reduce((s, a) => s + a.distanceM, 0) / 1000, n: r.length, current: i === 15 };
+});
+function kmChart() {
+  const box = $("#km"), f = frame(box, 190);
+  const nextMon = new Date(thisMon.getTime() + 7 * DAY);
+  const planWeek = ahead.filter((p) => p.sport === "run" && p.estM && parseLocal(p.date) < nextMon);
+  const planKm = planWeek.reduce((s, p) => s + p.estM / 1000, 0);
+  const ticks = niceTicks(0, Math.max(5, ...weeks16.map((w) => w.km + (w.current ? planKm : 0))) * 1.05, 3), hi = ticks.at(-1);
+  const y = (v) => M.t + f.ih - (v / hi) * f.ih, slot = f.iw / 16, bw = Math.max(3, slot - 4);
+  const g = el("g", { class: "grid" }, f.svg);
+  for (const t of ticks) { el("line", { x1: M.l, x2: M.l + f.iw, y1: y(t), y2: y(t) }, g); el("text", { x: M.l - 6, y: y(t) + 3.5, "text-anchor": "end" }, f.svg).textContent = t; }
+  const defs = el("defs", {}, f.svg), pat = el("pattern", { id: "hatch", width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 5, height: 5, fill: C.green, opacity: 0.18 }, pat); el("line", { x1: 0, y1: 0, x2: 0, y2: 5, stroke: C.green, "stroke-width": 2 }, pat);
+  weeks16.forEach((w, i) => {
+    const cx = M.l + i * slot + slot / 2, top = y(w.km), base = y(0), r = Math.min(2, bw / 2, base - top);
+    if (w.km > 0) el("path", { d: `M${cx - bw / 2},${base} V${top + r} Q${cx - bw / 2},${top} ${cx - bw / 2 + r},${top} H${cx + bw / 2 - r} Q${cx + bw / 2},${top} ${cx + bw / 2},${top + r} V${base} Z`, fill: w.current ? "url(#hatch)" : C.green, opacity: w.current ? 1 : 0.85 }, f.svg);
+    if (w.current && planKm) el("rect", { x: cx - bw / 2 + 0.75, y: y(w.km + planKm), width: bw - 1.5, height: y(w.km) - y(w.km + planKm) - (w.km ? 2 : 0), fill: "none", stroke: C.green, "stroke-dasharray": "3 3", rx: 2 }, f.svg);
+    if (i % 4 === 3 || i === 0) el("text", { x: cx, y: f.h - 6, "text-anchor": "middle" }, f.svg).textContent = w.current ? "now" : fmtShort(w.start);
+    const hit = el("rect", { class: "hit", x: cx - slot / 2, y: M.t, width: slot, height: f.ih }, f.svg);
+    hit.addEventListener("pointerenter", () => { f.tip.innerHTML = `wk of ${fmtShort(w.start)}${w.current ? " (so far)" : ""} · <b>${w.km.toFixed(1)} km</b> · ${w.n} run${w.n === 1 ? "" : "s"}${w.current && planKm ? `<br>+ ${planKm.toFixed(1)} km planned: ${planWeek.map((p) => esc(p.title)).join(", ")}` : ""}`; f.tip.style.left = `${Math.min(Math.max(cx, 110), f.w - 110)}px`; f.tip.style.top = `${top}px`; f.tip.style.transform = ""; f.tip.hidden = false; });
+    hit.addEventListener("pointerleave", () => (f.tip.hidden = true));
+  });
+  const full = weeks16.slice(0, 15), avg4 = mean(full.slice(-4).map((w) => w.km));
+  $("#km-readout").innerHTML = `This week <b>${weeks16[15].km.toFixed(1)} km</b> so far (hatched)${planKm ? ` + <b>${planKm.toFixed(1)} km</b> planned (dashed) = ${(weeks16[15].km + planKm).toFixed(1)} km` : ""} · last 4 full weeks avg <b>${avg4.toFixed(1)} km</b> · peak <b>${Math.max(...full.map((w) => w.km)).toFixed(1)} km</b>`;
+}
+
+function renderNext() {
+  if (!DATA.plan?.connected) { $("#next-wrap").hidden = true; return; }
+  const list = ahead.slice(0, 5);
+  $("#next").innerHTML = list.length ? `<tbody>${list.map((p) => {
+    const d = parseLocal(p.date), isToday = p.date === ymd(today);
+    return `<tr class="${p.sport === "rest" ? "rest" : ""}${isToday ? " today" : ""}">
+      <td class="when">${isToday ? "Today" : d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</td>
+      <td class="name"><span class="dot" style="background:${p.sport === "rest" ? C.ink3 : SPORTS.find((s) => s.test(p.sport)).color};color:${p.sport === "rest" ? "transparent" : SPORTS.find((s) => s.test(p.sport)).color}"></span>${esc(p.sport === "rest" ? "Rest day" : p.title)}</td>
+      <td class="num">${p.estS ? fmtHM(p.estS) : ""}</td>
+      <td class="num">${p.estM ? (p.estM / 1000).toFixed(1) + " km" : ""}</td>
+      <td class="num">${p.estM && p.estS && p.sport === "run" ? fmtPace(p.estS / (p.estM / 1000)) + " /km" : ""}</td>
+      <td class="num">${p.estLoad ? "~load " + p.estLoad : ""}</td>
+    </tr>`; }).join("")}</tbody>` : `<tbody><tr><td class="when">Nothing planned yet.</td></tr></tbody>`;
+}
+
+function renderLog() {
+  const last = acts.slice(-7).reverse();
+  $("#log").innerHTML = `<tbody>${last.map((a) => `
+    <tr>
+      <td class="when">${a.date.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" })}</td>
+      <td class="name"><span class="dot" style="background:${a.sport.color};color:${a.sport.color}"></span>${esc(a.name || a.type)}</td>
+      <td class="num">${fmtHM(a.durationS)}</td>
+      <td class="num">${a.distanceM > 100 ? (a.distanceM / 1000).toFixed(1) + " km" : "–"}</td>
+      <td class="num">${/run/.test(a.type) && a.distanceM > 100 ? fmtPace(a.durationS / (a.distanceM / 1000)) + " /km" : ""}</td>
+      <td class="num">${a.load ? "load " + Math.round(a.load) : ""}</td>
+    </tr>`).join("")}</tbody>`;
+}
+
+// ---------- system alert: score what's furthest off today, write one sentence about it
+function renderAlert() {
+  const T = Object.fromEntries(tiles.map((t) => [t.key, t]));
+  const p = pmc.at(-1);
+  const cands = [];
+  if (T.hrv.pos === "below") cands.push([3 + (T.hrv.base[0] - T.hrv.spark.filter((v) => v != null).at(-1)) / 5, `HRV is ${T.hrv.val} ms, below your ${Math.round(T.hrv.base[0])}–${Math.round(T.hrv.base[1])} ms baseline, so keep today easy and let your nervous system catch up.`]);
+  if (T.rhr.d != null && T.rhr.d >= 3) cands.push([2.5 + T.rhr.d / 2, `Resting heart rate is ${T.rhr.val} bpm, ${T.rhr.d.toFixed(1)} above your 7-day average, which often means fatigue, illness or poor sleep, so hold off on intensity.`]);
+  if (T.sleep.score != null && T.sleep.score < 80) cands.push([2 + (80 - T.sleep.score) / 8, `Sleep scored ${T.sleep.score}% (${T.sleep.val} asleep), so aim for an earlier night before your next hard session.`]);
+  const bbNow = typeof T.bb.val === "number" ? T.bb.val : null;
+  if (bbNow != null && bbNow < 35) cands.push([2 + (35 - bbNow) / 10, `Body Battery is down to ${bbNow}, so today is for recovery rather than load.`]);
+  if (p.form < -25) cands.push([2 + (-25 - p.form) / 8, `Form is ${signed(p.form)}: fatigue is running well ahead of fitness, so schedule a lighter day in the next 48 hours.`]);
+  if (p.form > 20) cands.push([1.5, `Form is ${signed(p.form)}: you're carrying very little fatigue, so fitness will start to slip without more training load.`]);
+  const avg4 = mean(weeks16.slice(11, 15).map((w) => w.km)), frac = Math.min(1, (now - thisMon) / (7 * DAY)), wk = weeks16[15].km;
+  if (avg4 > 0 && frac > 0.35 && wk < avg4 * frac * 0.6) cands.push([1.5 + (avg4 * frac - wk) / 5, `Run volume is behind: ${wk.toFixed(1)} km this week against about ${(avg4 * frac).toFixed(1)} km by this point in a typical week.`]);
+  if (typeof T.stress.val === "number" && T.stress.val > 50) cands.push([1.5 + (T.stress.val - 50) / 10, `Stress averaged ${T.stress.val}, above Garmin's low band, so factor in a calmer evening.`]);
+  const hard = ahead.find((p) => (p.cls === "quality" || p.cls === "long") && parseLocal(p.date) - today <= DAY);
+  const hardWhen = hard ? (hard.date === ymd(today) ? "Today's" : "Tomorrow's") : "";
+  const offs = [T.hrv.pos === "below" && "HRV is below baseline", T.sleep.score != null && T.sleep.score < 70 && `sleep scored ${T.sleep.score}%`, T.rhr.d != null && T.rhr.d >= 4 && "resting HR is up"].filter(Boolean);
+  if (hard && offs.length) cands.push([8, `${hardWhen} ${hard.title} is a ${hard.cls === "long" ? "long run" : "quality session"}, but ${offs.join(" and ")}, so consider moving it a day or running it easy.`]);
+  cands.sort((a, b) => b[0] - a[0]);
+  const box = $("#alert");
+  if (!cands.length) {
+    box.classList.add("calm"); $("#alert-label").textContent = "System status"; $("#alert-icon").textContent = "●";
+    $("#alert-text").textContent = `Nothing is off today: HRV, resting HR, sleep and training form are all in range, so train as planned${hard ? `, and you're set up well for ${hardWhen.toLowerCase()} ${hard.title}` : ""}.`;
+  } else {
+    $("#alert-text").textContent = cands[0][1];
+    $("#alert-more").textContent = cands.length > 1 ? `${cands.length - 1} other signal${cands.length > 2 ? "s" : ""} flagged, less pressing.` : "";
+  }
+}
+
+// ---------- boot
+function renderAll() { renderTiles(); pmcChart(); }
+const whoopOn = !!DATA.whoop?.length;
+$("#live-whoop").classList.toggle("off", !whoopOn);
+if (!whoopOn) $("#live-whoop").lastChild.textContent = "WHOOP OFFLINE";
+$("#live-tp").classList.toggle("off", !DATA.plan?.connected);
+if (!DATA.plan?.connected) { $("#live-tp").lastChild.textContent = "PLAN OFFLINE"; $("#pmc-plan-key").hidden = true; }
+$("#sync").textContent = now.toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+$("#total").textContent = DATA.total.toLocaleString();
+$("#foot").innerHTML = `Sources: Garmin for activities, training load, Body Battery and stress. TrainingPeaks for planned sessions; their load is estimated from your own recent sessions of the same kind (easy, quality, long), so the forecast is a guide. WHOOP for HRV, resting HR and sleep, because your watch isn't worn overnight, so Garmin has no HRV and its resting HR is unreliable. Garmin's personal API doesn't expose fitness age or VO₂ max, so that tile shows a VO₂ max estimated from your fastest 5K, 10K or half-marathon effort (Daniels' VDOT). Training efforts aren't all-out, so treat it as a floor. Snapshot taken ${now.toLocaleString("en-GB")}. Reload through the server for fresh data.`;
+renderNext(); renderAll(); renderAlert();
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(renderAll, 150); });
+</script>
+<script>if (location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>

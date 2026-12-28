@@ -1,0 +1,48 @@
+/* Shared look for every running page: navy poster style (from the Race day page) + the menu bar. */
+@import url("https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@400;500;600;700&display=swap");
+:root {
+  --hq-navy: #0b1a33; --hq-navy-2: #10244a; --hq-navy-3: #1a3366; --hq-deep: #07122a; --hq-line: rgba(255, 255, 255, .12);
+  --hq-ink: #f4f1e8; --hq-ink-2: #b9c3d9; --hq-ink-3: #7c89a8;
+  --hq-orange: #ff6a1a; --hq-yellow: #ffd23f; --hq-green: #3ddc84; --hq-cyan: #4fd8ff; --hq-violet: #b99bff; --hq-red: #ff4d4d;
+  --hq-display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+  --hq-body: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+}
+body.hq {
+  margin: 0; color: var(--hq-ink); font: 500 16px/1.4 var(--hq-body); letter-spacing: .01em;
+  background:
+    radial-gradient(ellipse 60% 50% at 90% 0%, rgba(255, 106, 26, .16), transparent 60%),
+    repeating-linear-gradient(-45deg, rgba(255,255,255,.018) 0 2px, transparent 2px 14px),
+    var(--hq-navy) fixed;
+  min-height: 100vh;
+}
+.hq-nav {
+  max-width: 1180px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top, 0px)) 20px 0;
+  display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; font-family: var(--hq-body);
+}
+.hq-nav .brand { font: 400 24px/1 var(--hq-display); letter-spacing: .04em; color: var(--hq-ink); text-decoration: none; margin-right: 6px; }
+.hq-nav .brand em { font-style: normal; color: var(--hq-orange); }
+.hq-nav .links { display: flex; flex-wrap: wrap; gap: 0 2px; flex: 1; }
+.hq-nav .links a {
+  color: var(--hq-ink-2); text-decoration: none; font-weight: 700; font-size: 14px; letter-spacing: .16em; text-transform: uppercase;
+  padding: 10px 10px 9px; border-bottom: 3px solid transparent; white-space: nowrap;
+}
+.hq-nav .links a:hover { color: var(--hq-ink); }
+.hq-nav .links a[aria-current="page"] { color: var(--hq-yellow); border-bottom-color: var(--hq-yellow); }
+.hq-nav .links a:focus-visible { outline: 2px solid var(--hq-yellow); outline-offset: -2px; }
+.hq-nav .count { font-weight: 700; font-size: 13px; letter-spacing: .2em; color: var(--hq-ink-3); text-transform: uppercase; white-space: nowrap; }
+.hq-nav .count b { color: var(--hq-orange); font: 400 20px/1 var(--hq-display); letter-spacing: .04em; margin: 0 4px; }
+.hq-rule { max-width: 1140px; margin: 0 auto; height: 3px; background: var(--hq-orange); }
+@media (max-width: 1180px) { .hq-rule { margin: 0 20px; } }
+@media (max-width: 700px) {
+  .hq-nav { gap: 2px 10px; }
+  .hq-nav .links { order: 3; flex-basis: 100%; }
+  .hq-nav .links a { font-size: 13px; letter-spacing: .1em; padding: 8px 7px 7px; }
+  .hq-nav .count { margin-left: auto; }
+}
+/* sub-section switch used by combined tabs */
+.hq-switch { display: inline-flex; border: 2px solid var(--hq-line); margin: 0 0 14px; }
+.hq-switch a, .hq-switch button {
+  background: transparent; color: var(--hq-ink-2); border: 0; padding: 6px 14px; font: 700 14px var(--hq-body); letter-spacing: .14em;
+  text-transform: uppercase; cursor: pointer; text-decoration: none;
+}
+.hq-switch a[aria-current="page"], .hq-switch button[aria-pressed="true"] { background: var(--hq-orange); color: #111; }

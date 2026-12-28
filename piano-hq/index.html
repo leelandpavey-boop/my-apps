@@ -1,0 +1,1754 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script src="static-api.js"></script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Piano HQ">
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piano HQ</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Piano HQ">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0b1a33">
+<link rel="stylesheet" href="theme.css">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b1a33;
+    --surface: #10244a;
+    --surface-2: #1a3366;
+    --border: rgba(255, 255, 255, .12);
+    --text-primary: #f4f1e8;
+    --text-secondary: #b9c3d9;
+    --text-muted: #7c89a8;
+    --accent: #ff6a1a;
+    --accent-soft: rgba(255, 106, 26, .2);
+    --done: #3ddc84;
+    --display: "Anton", Impact, "Arial Narrow Bold", sans-serif;
+    --body: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text-primary);
+    font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 20px 48px; }
+  @media (max-width: 600px) { .wrap { padding: 20px 16px 40px; } }
+  .tabs { display: flex; gap: 4px; margin-bottom: 14px; border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
+  .tabs a { white-space: nowrap; color: var(--text-secondary); text-decoration: none; padding: 8px 12px; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a[aria-current="page"] { color: var(--text-primary); border-bottom-color: var(--accent); font-weight: 600; }
+  header { margin-bottom: 20px; }
+  h1 { font-size: 22px; margin: 0; letter-spacing: -0.01em; }
+  h2 { font-size: 16px; margin: 0 0 4px; }
+  h3 { font-size: 14px; margin: 0 0 6px; }
+  .sub { color: var(--text-secondary); margin-top: 2px; }
+  .muted { color: var(--text-muted); }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 18px; margin-bottom: 12px; min-width: 0; }
+  .card > .card-sub { color: var(--text-secondary); margin-bottom: 12px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .grid2 > .card { margin-bottom: 0; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 800px) { .grid2, .grid3 { grid-template-columns: 1fr; } }
+  ul.tight { margin: 6px 0 0; padding-left: 18px; }
+  ul.tight li { margin: 3px 0; }
+  .eyebrow { font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); margin-bottom: 4px; }
+  .lead { font-size: 15px; }
+  .chip { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); color: var(--text-secondary); white-space: nowrap; }
+  .chip.accent { background: var(--accent-soft); border-color: transparent; color: var(--text-primary); }
+  .chord { font-weight: 600; white-space: nowrap; }
+  .quote { border-left: 3px solid var(--accent); padding: 2px 0 2px 12px; margin: 8px 0; color: var(--text-secondary); }
+  .note { font-size: 12.5px; color: var(--text-muted); margin-top: 16px; }
+
+  /* routine */
+  .blocks { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 6px; }
+  @media (max-width: 900px) { .blocks { grid-template-columns: 1fr; } }
+  .block { background: var(--surface-2); border-radius: 10px; padding: 10px 12px; }
+  .block .mins { font-size: 12px; color: var(--text-muted); }
+  .block b { display: block; margin: 2px 0 4px; }
+  .block p { margin: 0; color: var(--text-secondary); font-size: 13px; }
+  .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; margin: 10px 0 2px; }
+  .bar span { background: var(--accent); opacity: var(--o); }
+  .days { display: grid; gap: 10px; }
+  .day { border: 1px solid var(--border); border-radius: 12px; background: var(--surface); overflow: hidden; }
+  .day.today { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .day-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: var(--surface-2); }
+  .day-head .dname { font-weight: 600; min-width: 92px; }
+  .day-head .dtheme { color: var(--text-secondary); flex: 1; min-width: 160px; }
+  .day-body { display: grid; grid-template-columns: repeat(5, 1fr); }
+  @media (max-width: 900px) { .day-body { grid-template-columns: 1fr; } }
+  .task { padding: 10px 14px; border-top: 1px solid var(--border); display: flex; gap: 8px; align-items: flex-start; }
+  @media (min-width: 901px) { .task { border-top: 0; border-left: 1px solid var(--border); } .task:first-child { border-left: 0; } }
+  .task input { margin-top: 3px; accent-color: var(--done); flex: none; width: 16px; height: 16px; }
+  .task label { cursor: pointer; }
+  .task .k { display: block; font-size: 11.5px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  .task.is-done label { color: var(--text-muted); text-decoration: line-through; text-decoration-color: var(--text-muted); }
+  .progress { font-size: 12.5px; color: var(--text-muted); margin-left: auto; }
+  .reset { font: inherit; font-size: 12.5px; color: var(--text-secondary); background: none; border: 1px solid var(--border); border-radius: 8px; padding: 4px 10px; cursor: pointer; }
+
+  /* tables */
+  .table-wrap { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.04em; }
+  th.chord { text-transform: none; letter-spacing: 0; font-size: 13px; }
+  tr:last-child td { border-bottom: 0; }
+
+  /* takeaways */
+  .lesson-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: baseline; margin-bottom: 4px; }
+  .take { display: grid; grid-template-columns: 220px 1fr; gap: 6px 16px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .take:first-of-type { border-top: 0; }
+  .take .what { font-weight: 600; }
+  .take .why { color: var(--text-secondary); }
+  @media (max-width: 700px) { .take { grid-template-columns: 1fr; } }
+  .habit { display: flex; gap: 10px; align-items: flex-start; }
+  .habit .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--accent-soft); display: grid; place-items: center; font-size: 12px; font-weight: 600; }
+  .habit p { margin: 2px 0 0; color: var(--text-secondary); font-size: 13px; }
+  .medley { counter-reset: m; list-style: none; padding: 0; margin: 0; }
+  .medley li { display: grid; grid-template-columns: 28px 1fr; gap: 2px 8px; padding: 8px 0; border-top: 1px solid var(--border); }
+  .medley li:first-child { border-top: 0; }
+  .medley li::before { counter-increment: m; content: counter(m); color: var(--text-muted); font-weight: 600; }
+  .medley .link { grid-column: 2; font-size: 13px; color: var(--text-secondary); }
+
+  /* listening quiz */
+  :root { --wrong: #ff4d4d; }
+  .qz-top { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+  .qz-score { font-size: 15px; }
+  .qz-jump { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .qz-jump a { text-decoration: none; }
+  .qz-sec { margin: 22px 0 8px; }
+  .qz-sec p { margin: 2px 0 0; color: var(--text-secondary); }
+  .q { display: grid; grid-template-columns: 34px 1fr; gap: 0 10px; }
+  .q .num { width: 28px; height: 28px; border-radius: 50%; background: var(--surface-2); display: grid; place-items: center; font-weight: 600; font-size: 13px; color: var(--text-secondary); }
+  .q.right .num { background: var(--done); color: #fff; }
+  .q.wrong .num { background: var(--wrong); color: #fff; }
+  .q-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+  .q-head h3 { margin: 0; font-size: 15px; }
+  .q-meta { color: var(--text-muted); font-size: 13px; }
+  .q-links { margin-left: auto; font-size: 12.5px; display: flex; gap: 10px; }
+  .q-links a { color: var(--accent); text-decoration: none; }
+  .q-listen { color: var(--text-secondary); font-size: 13px; margin: 4px 0 8px; }
+  .q-ask { font-weight: 600; margin: 0 0 8px; }
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  @media (max-width: 600px) { .opts { grid-template-columns: 1fr; } .q { grid-template-columns: 1fr; } .q .num { margin-bottom: 6px; } .q-links { margin-left: 0; width: 100%; } }
+  .opt { font: inherit; text-align: left; display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface); color: var(--text-primary); cursor: pointer; }
+  .opt:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+  .opt:disabled { cursor: default; }
+  .opt .box { flex: none; width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--text-muted); display: grid; place-items: center; font-size: 11px; line-height: 1; }
+  .opt.is-right { border-color: var(--done); box-shadow: inset 0 0 0 1px var(--done); }
+  .opt.is-right .box { background: var(--done); border-color: var(--done); color: #fff; }
+  .opt.is-wrong { border-color: var(--wrong); box-shadow: inset 0 0 0 1px var(--wrong); }
+  .opt.is-wrong .box { background: var(--wrong); border-color: var(--wrong); color: #fff; }
+  .opt.is-dim { color: var(--text-muted); }
+  .opt .tag { margin-left: auto; font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+  .explain { margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: var(--surface-2); color: var(--text-secondary); font-size: 13.5px; }
+  .explain b.v { color: var(--text-primary); }
+
+  /* ---- PIANO HQ: same poster style as Run HQ ---- */
+  body { background: transparent; font: 500 16.5px/1.45 var(--body); letter-spacing: .01em; }
+  .wrap { max-width: 1180px; padding-top: calc(12px + env(safe-area-inset-top, 0px)); }
+  .tabs { align-items: center; gap: 2px 16px; flex-wrap: wrap; border-bottom: 3px solid var(--accent); overflow: visible; margin-bottom: 22px; }
+  .tabs .brand { font: 400 24px/1 var(--display); letter-spacing: .04em; color: var(--text-primary); text-decoration: none; padding: 8px 6px 10px 0; border: 0; }
+  .tabs .brand em { font-style: normal; color: var(--accent); }
+  .tabs a { font-weight: 700; font-size: 14px; letter-spacing: .16em; text-transform: uppercase; padding: 10px 8px 9px; border-bottom: 3px solid transparent; margin-bottom: -3px; }
+  .tabs a[aria-current="page"] { color: #ffd23f; border-bottom-color: #ffd23f; font-weight: 700; }
+  .tabs .brand[aria-current="page"] { color: var(--text-primary); border-bottom-color: transparent; }
+  @media (max-width: 700px) { .tabs { gap: 0 4px; } .tabs .brand { flex-basis: 100%; } .tabs a { font-size: 13px; letter-spacing: .1em; padding: 8px 6px 7px; } }
+  header { margin-bottom: 18px; }
+  h1 { font: 400 clamp(42px, 6vw, 76px)/0.95 var(--display); text-transform: uppercase; letter-spacing: .01em; }
+  h2 { font: 400 25px/1.05 var(--display); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 6px; }
+  h3 { font: 700 17px/1.2 var(--body); letter-spacing: .06em; text-transform: uppercase; }
+  .sub { font-size: 17px; margin-top: 6px; }
+  .card { background: rgba(16, 36, 74, .74); border: 2px solid var(--border); border-radius: 0; }
+  .eyebrow { color: var(--accent); font-weight: 700; letter-spacing: .22em; font-size: 13px; }
+  .lead { font-size: 19px; }
+  .chip { border-radius: 0; font: 700 13px var(--body); letter-spacing: .06em; }
+  .chip.accent { background: var(--accent); color: #111; }
+  .quote { border-left: 5px solid var(--accent); background: rgba(255, 106, 26, .08); padding: 8px 12px; color: var(--text-primary); }
+  a { color: #ffd23f; }
+  .reset { border-radius: 0; font: 700 13px var(--body); letter-spacing: .12em; text-transform: uppercase; border-width: 2px; }
+  .day, .block, .habit, .take, .q, .opt, .explain { border-radius: 0 !important; }
+  .opt { background: rgba(7, 18, 42, .55); font-size: 16px; }
+  .opt .box { border-radius: 0; }
+  .q .num { border-radius: 0; font-family: var(--display); font-size: 16px; font-weight: 400; }
+  .task input { accent-color: var(--done); }
+  th { letter-spacing: .12em; }
+
+  /* home */
+  .ph-hero { display: grid; grid-template-columns: auto 1fr; gap: 10px 40px; align-items: end; padding: 10px 0 24px; }
+  .ph-count { text-align: center; }
+  .ph-count .n { display: block; font: 400 clamp(120px, 18vw, 230px)/0.82 var(--display); color: var(--accent); text-shadow: 6px 6px 0 rgba(0,0,0,.35); }
+  .ph-count .n small { font-size: .45em; }
+  .ph-count .u { display: block; font: 400 22px/1 var(--display); letter-spacing: .26em; color: #ffd23f; margin-top: 12px; }
+  .ph-kicker { font-weight: 700; letter-spacing: .26em; color: var(--accent); font-size: 15px; text-transform: uppercase; }
+  .ph-h { font: 400 clamp(64px, 10vw, 128px)/0.9 var(--display); text-transform: uppercase; margin: 4px 0 8px; }
+  .ph-h em { font-style: normal; color: #ffd23f; }
+  .ph-lede { color: var(--text-secondary); font-size: 19px; max-width: 640px; margin: 0; }
+  .ph-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 0 0 16px; }
+  .ph-stat { border: 2px solid var(--border); border-top: 5px solid var(--c); background: rgba(16, 36, 74, .75); padding: 10px 12px; }
+  .ph-stat .k { font-weight: 700; letter-spacing: .16em; font-size: 12px; color: var(--text-muted); text-transform: uppercase; }
+  .ph-stat .v { font: 400 38px/1.05 var(--display); margin-top: 2px; }
+  .ph-stat .v small { font: 600 15px var(--body); color: var(--text-secondary); margin-left: 4px; letter-spacing: .04em; }
+  .ph-stat .s { color: var(--text-secondary); font-size: 14.5px; }
+  .ph-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .ph-card { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 14px 16px; min-height: 230px; text-decoration: none; color: var(--text-primary);
+    background: rgba(16, 36, 74, .78); border: 2px solid var(--border); border-top: 6px solid var(--c); transition: transform .12s, box-shadow .12s; }
+  .ph-card:hover, .ph-card:focus-visible { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--c); outline: none; }
+  .ph-card .no { position: absolute; top: 8px; right: 12px; font: 400 32px/1 var(--display); color: rgba(255,255,255,.12); }
+  .ph-card .t { font: 400 27px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; padding-right: 30px; }
+  .ph-card .st { font: 400 30px/1.05 var(--display); color: var(--c); }
+  .ph-card .st small { font: 700 12.5px var(--body); letter-spacing: .12em; text-transform: uppercase; color: var(--text-secondary); margin-left: 6px; }
+  .ph-card .d { color: var(--text-secondary); font-size: 15.5px; line-height: 1.35; }
+  .ph-card .go { margin-top: auto; font-weight: 700; letter-spacing: .2em; font-size: 13px; color: var(--c); text-transform: uppercase; }
+  .ph-meter { height: 8px; background: rgba(255,255,255,.1); }
+  .ph-meter i { display: block; height: 100%; background: var(--c); }
+  @media (max-width: 1050px) { .ph-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ph-stats { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .ph-hero { grid-template-columns: 1fr; } .ph-count { text-align: left; } .ph-grid { grid-template-columns: 1fr; } .ph-card { min-height: 0; } }
+
+  /* medley */
+  .md-stats { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin-bottom: 14px; }
+  @media (max-width: 900px) { .md-stats { grid-template-columns: repeat(2, 1fr); } }
+  .md-time { position: relative; }
+  .md-time svg { display: block; width: 100%; overflow: visible; }
+  .md-time text { font-family: var(--body); }
+  .md-tip { position: absolute; pointer-events: none; transform: translate(-50%, calc(-100% - 10px)); white-space: nowrap; background: #07122a; border: 2px solid var(--accent); padding: 5px 10px; font-size: 14.5px; z-index: 3; }
+  .md-tip b { color: #ffd23f; }
+  .md-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--text-secondary); font-size: 14.5px; margin: 4px 0 8px; }
+  .md-legend i { display: inline-block; width: 13px; height: 13px; margin-right: 6px; vertical-align: -1px; }
+  .md-list { display: grid; gap: 0; }
+  .md-song { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 0 14px; border: 2px solid var(--border); background: rgba(16, 36, 74, .74); padding: 12px 14px; }
+  .md-song .num { font: 400 58px/0.9 var(--display); color: var(--c); }
+  .md-song .head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .md-song .head h3 { font: 400 28px/1 var(--display); letter-spacing: .03em; margin: 0; }
+  .md-song .by { color: var(--text-muted); font-size: 15px; }
+  .md-meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 8px; }
+  .md-meta span { font: 700 12.5px var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 1px 8px; border: 1.5px solid var(--border); color: var(--text-secondary); }
+  .md-meta span.k { border-color: var(--c); color: var(--text-primary); }
+  .md-chords { display: flex; flex-wrap: wrap; gap: 4px; }
+  .md-chords b, .md-chords .chd { color: inherit; border-top: 0; border-left: 0; border-right: 0; cursor: pointer; font: 400 19px/1 var(--display); letter-spacing: .02em; padding: 6px 9px; background: rgba(255,255,255,.07); border-bottom: 3px solid var(--c); min-width: 40px; text-align: center; }
+  .md-note { color: var(--text-secondary); font-size: 14.5px; margin-top: 8px; border-left: 4px solid #ffd23f; padding-left: 8px; }
+  .md-link { display: grid; grid-template-columns: 74px 1fr; gap: 0 14px; padding: 9px 14px; margin: 0 22px; background: repeating-linear-gradient(-45deg, rgba(255, 210, 63, .14) 0 8px, rgba(255, 210, 63, .06) 8px 16px); border-left: 2px solid #ffd23f; border-right: 2px solid #ffd23f; }
+  .md-link .lk { font: 700 13px var(--body); letter-spacing: .18em; color: #ffd23f; text-transform: uppercase; padding-top: 3px; }
+  .md-link .how { font-weight: 700; font-size: 16px; }
+  .md-link.direct { padding: 6px 14px; background: none; border-left-style: dashed; border-right-style: dashed; }
+  .md-link.direct .lk { font-size: 18px; letter-spacing: 0; padding-top: 0; }
+  .md-link.direct .how { font-weight: 600; font-size: 14.5px; color: var(--text-secondary, #b9c3d9); }
+  .md-link .md-chords b, .md-link .md-chords .chd { border-bottom-color: #ffd23f; font-size: 17px; padding: 5px 8px; }
+  .md-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 10px; }
+  .md-status { display: inline-flex; border: 2px solid var(--border); }
+  .md-status button { background: transparent; border: 0; color: var(--text-muted); font: 700 12.5px var(--body); letter-spacing: .1em; text-transform: uppercase; padding: 4px 9px; cursor: pointer; }
+  .md-status button[aria-pressed="true"] { color: #0b1a33; }
+  .md-status button[aria-pressed="true"][data-v="0"] { background: var(--text-muted); }
+  .md-status button[aria-pressed="true"][data-v="1"] { background: #ff6a1a; }
+  .md-status button[aria-pressed="true"][data-v="2"] { background: #ffd23f; }
+  .md-status button[aria-pressed="true"][data-v="3"] { background: #3ddc84; }
+  .md-status button:focus-visible { outline: 2px solid #ffd23f; outline-offset: -2px; }
+  .md-prog input { flex: 1 1 220px; min-width: 0; background: rgba(7, 18, 42, .6); border: 2px solid var(--border); color: var(--text-primary); font: 500 15px var(--body); padding: 5px 9px; }
+  .md-prog input:focus { outline: none; border-color: #ffd23f; }
+  .md-prog .when { color: var(--text-muted); font-size: 13px; }
+  .md-ring { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; }
+  .md-ring svg { width: 150px; height: 150px; }
+  .md-bars { display: grid; gap: 6px; }
+  .md-bars .row { display: grid; grid-template-columns: 120px 1fr 34px; gap: 8px; align-items: center; font-size: 14.5px; }
+  .md-bars .row .tr { height: 14px; background: rgba(255,255,255,.07); }
+  .md-bars .row .tr i { display: block; height: 100%; }
+  .md-bars .row b { font: 400 18px var(--display); text-align: right; }
+  .md-log form { display: grid; grid-template-columns: 150px 1fr auto; gap: 8px; margin: 6px 0 12px; }
+  .md-log input, .md-log textarea { background: rgba(7, 18, 42, .6); border: 2px solid var(--border); color: var(--text-primary); font: 500 15.5px var(--body); padding: 6px 9px; color-scheme: dark; }
+  .md-log textarea { resize: vertical; min-height: 40px; }
+  .md-log button { background: var(--accent); color: #111; border: 0; font: 700 14px var(--body); letter-spacing: .14em; text-transform: uppercase; padding: 0 16px; cursor: pointer; }
+  .md-log ul { list-style: none; margin: 0; padding: 0; }
+  .md-log li { display: grid; grid-template-columns: 120px 1fr auto; gap: 10px; padding: 8px 0; border-top: 2px solid var(--border); }
+  .md-log li .dt { font: 400 17px var(--display); color: #ffd23f; letter-spacing: .03em; }
+  .md-log li button { background: none; color: var(--text-muted); padding: 0 6px; font-size: 16px; }
+  .md-files { display: flex; flex-wrap: wrap; gap: 8px; }
+  .md-files a { display: inline-flex; gap: 8px; align-items: center; border: 2px solid var(--border); padding: 8px 12px; text-decoration: none; color: var(--text-primary); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; font-size: 14px; }
+  .md-files a:hover { border-color: #ffd23f; }
+  .md-files a b { font: 400 18px var(--display); color: var(--accent); letter-spacing: .04em; }
+  .md-sync { color: var(--text-muted); font-size: 13.5px; }
+  @media (max-width: 640px) {
+    .md-song, .md-link { grid-template-columns: 1fr; } .md-song .num { font-size: 40px; } .md-link { margin: 0 10px; }
+    .md-ring { grid-template-columns: 1fr; justify-items: center; } .md-bars { width: 100%; }
+    .md-log form { grid-template-columns: 1fr; } .md-log form button { padding: 8px; } .md-log li { grid-template-columns: 1fr auto; } .md-log li .dt { grid-column: 1 / -1; }
+  }
+
+  /* ---------- lesson pages */
+  .lsub{display:inline-flex;flex-wrap:wrap}
+  .ls-hero{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin:6px 0 18px}
+  .ls-num{font-family:Anton,Impact,sans-serif;font-size:118px;line-height:.85;color:var(--c);text-shadow:5px 5px 0 rgba(0,0,0,.35)}
+  .ls-num small{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:14px;letter-spacing:.3em;text-transform:uppercase;color:var(--text-secondary);text-shadow:none;margin-bottom:6px}
+  .ls-hero h1{margin:0 0 4px}
+  .ls-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .ls-halves{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:10px}
+  .ls-halves .half{background:rgba(255,106,26,.12);border-top:6px solid var(--c,#ff6a1a);padding:14px 16px}
+  .ls-halves .half.split{background:rgba(79,216,255,.08);border-top-color:#4fd8ff}
+  .ls-halves .pct{font-family:Anton,Impact,sans-serif;font-size:46px;line-height:1;color:#ff6a1a}
+  .ls-halves b{font-family:"Barlow Condensed",sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.06em}
+  .ls-halves p{margin:4px 0 0;color:var(--text-secondary)}
+  .ls-sub2{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:8px}
+  .ls-sub2>div{border-left:4px solid var(--c);padding:4px 10px;background:rgba(255,255,255,.04)}
+  .ls-sub2 span{font-family:Anton,Impact,sans-serif;font-size:22px;color:var(--c);display:block}
+  .ls-sub2 b{font-size:16px}
+  .ls-icons{display:grid;gap:12px}
+  .ls-icons>div{display:grid;grid-template-columns:44px 1fr;column-gap:12px}
+  .ls-icons .ic{grid-row:span 2;width:44px;height:44px;display:grid;place-items:center;background:var(--c);color:#0b1a33;font-size:22px;font-weight:700}
+  .ls-icons p{margin:0;color:var(--text-secondary)}
+  .ls-steps{list-style:none;margin:0;padding:0;display:grid;gap:10px;counter-reset:s}
+  .ls-steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center}
+  .ls-steps li::before{content:counter(s);grid-row:span 2;width:44px;height:44px;display:grid;place-items:center;background:var(--c);color:#0b1a33;font-family:Anton,Impact,sans-serif;font-size:24px}
+  .ls-steps span{color:var(--text-secondary)}
+  .ls-rep{border-left:5px solid var(--c);padding:6px 14px}
+  .ls-rep .who{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--c);font-size:14px}
+  .ls-form{width:100%;height:auto;margin-top:8px}
+  .ls-form .seg text{font-family:Anton,Impact,sans-serif;font-size:17px;fill:#0b1a33;text-anchor:middle;letter-spacing:.04em}
+  .ls-form .fl{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:12px;letter-spacing:.2em;fill:#7c89a8}
+  .ls-formtxt{display:grid;grid-template-columns:1.1fr 1fr .7fr 1fr;gap:10px;margin-top:10px}
+  .ls-formtxt>div{border-top:4px solid var(--c);padding-top:8px}
+  .ls-formtxt p{margin:4px 0 0;color:var(--text-secondary);font-size:15px}
+  .ls-task{margin-top:14px;padding:12px 14px;border-left:4px solid #ffd23f;background:rgba(255,210,63,.07)}
+  .ls-mission{text-align:center;padding:26px 18px;margin-bottom:12px;background:linear-gradient(135deg,rgba(79,216,255,.16),rgba(185,155,255,.14));border:1px solid var(--border);font-family:Anton,Impact,sans-serif;font-size:clamp(26px,4.4vw,48px);line-height:1.05;color:#f4f1e8}
+  .ls-mission small{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:13px;letter-spacing:.3em;text-transform:uppercase;color:#ffd23f;margin-bottom:8px}
+  .ls-mission span{display:block;font-family:"Barlow Condensed",sans-serif;font-size:17px;font-weight:500;color:var(--text-secondary);margin-top:8px}
+  .ls-pillar{border-top:5px solid var(--c)}
+  .ls-pillar .k{font-family:Anton,Impact,sans-serif;font-size:36px;color:var(--c);line-height:1}
+  .kb{width:100%;height:auto;max-width:420px;display:block;margin:6px 0}
+  .kb .kbl{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:12px}
+  .kb .kbn{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:11px;fill:#f4f1e8}
+  .ls-kbh{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.08em}
+  .ls-kbh .bad,.ls-kbh .good{font-size:12px;padding:2px 6px;margin-left:6px;color:#0b1a33}
+  .ls-kbh .bad{background:#ff4d4d}.ls-kbh .good{background:#3ddc84}
+  .ls-truth{margin-top:12px;padding:12px 14px;background:rgba(255,255,255,.04);border-left:4px solid #ffd23f}
+  .ls-eq{margin-top:6px;font-size:17px}
+  .ls-eq .n{display:inline-grid;place-items:center;width:30px;height:30px;background:var(--c);color:#0b1a33;font-family:Anton,Impact,sans-serif;font-size:18px;margin-right:6px}
+  .ls-beats{border-collapse:collapse;width:100%;max-width:360px;text-align:center;font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:18px}
+  .ls-beats th,.ls-beats td{padding:6px;border:1px solid var(--border)}
+  .ls-beats thead th{color:#ffd23f}.ls-beats tbody th{text-align:left;font-size:13px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.08em}
+  .ls-beats .pu{background:#ffd23f;color:#0b1a33}
+  .ls-prog{display:flex;gap:6px}
+  .ls-prog span{flex:1;max-width:80px;aspect-ratio:1;display:grid;place-items:center;background:var(--c);color:#0b1a33;font-family:Anton,Impact,sans-serif;font-size:38px}
+  .ls-prog.small span{max-width:64px;font-size:26px}
+  .ls-vs{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#ffd23f;font-size:13px;margin:6px 0}
+  .ls-proj{border-left:5px solid var(--c);padding:8px 14px;background:rgba(255,255,255,.04)}
+  .ls-proj b{display:block;font-family:Anton,Impact,sans-serif;font-size:24px;font-weight:400;text-transform:uppercase}
+  .ls-proj span{color:var(--text-secondary)}
+  .ls-uses,.ls-ingr,.ls-pairs,.ls-songs{display:grid;gap:10px;margin-top:8px}
+  .ls-uses{grid-template-columns:repeat(4,1fr)}.ls-ingr,.ls-pairs{grid-template-columns:repeat(3,1fr)}.ls-songs{grid-template-columns:1fr 1fr}
+  .ls-uses>div,.ls-ingr>div{border-top:5px solid var(--c);background:rgba(255,255,255,.04);padding:10px 12px}
+  .ls-uses p,.ls-ingr p,.ls-pairs p,.ls-songs p{margin:4px 0 0;color:var(--text-secondary);font-size:15px}
+  .ls-ingr .t{font-family:Anton,Impact,sans-serif;font-size:28px;color:var(--c);text-transform:uppercase}
+  .ls-pairs>div,.ls-songs>div{background:rgba(255,255,255,.04);padding:10px 12px}
+  .ls-pairs .dot{display:inline-block;width:16px;height:16px;border-radius:50%;margin-right:4px;vertical-align:-2px}
+  .ls-pairs b{display:block;margin-top:6px}
+  .ls-songs b{display:block;font-size:17px}.ls-songs .chord{display:inline-block;margin-top:4px}
+  .ls-quote{font-family:"Barlow Condensed",sans-serif;font-size:20px;font-style:italic;border-left:4px solid #ffd23f;padding:4px 0 4px 14px;margin:10px 0;color:#f4f1e8}
+  .ls-bass{display:grid;gap:6px;margin-top:8px}
+  .ls-bass .row{display:grid;grid-template-columns:170px repeat(4,1fr);gap:6px;align-items:stretch}
+  .ls-bass .hd span{font-family:Anton,Impact,sans-serif;font-size:26px;color:#ffd23f;text-align:center}
+  .ls-bass .song{font-weight:700;font-size:17px}.ls-bass .song small{display:block;font-weight:500;color:var(--text-muted);font-size:13px}
+  .ls-bass b{background:rgba(255,255,255,.07);text-align:center;padding:8px 4px;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:24px}
+  .ls-bass b small{display:block;font-family:"Barlow Condensed",sans-serif;font-size:12.5px;font-weight:700;color:var(--text-secondary);line-height:1.2}
+  .ls-bass b.hl{background:var(--c);color:#0b1a33}.ls-bass b.hl small{color:#0b1a33}
+  .ls-chain{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px}
+  .ls-chain b{background:var(--c);color:#0b1a33;font-family:Anton,Impact,sans-serif;font-weight:400;font-size:30px;padding:6px 16px}
+  .ls-chain i{font-style:normal;font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#ffd23f;font-size:14px}
+  .ls-chain i.no{color:#ff4d4d;margin-left:6px}
+  .ls-loop{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:10px;counter-reset:l}
+  .ls-loop>div{position:relative;padding:12px 18px 12px 14px;border-top:6px solid var(--c);background:rgba(255,255,255,.03)}
+  .ls-loop>div:not(:last-child)::after{content:"→";position:absolute;right:-10px;top:30px;font-size:22px;color:#ffd23f;z-index:1}
+  .ls-loop span{font-family:Anton,Impact,sans-serif;font-size:34px;color:var(--c);line-height:1}
+  .ls-loop b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+  .ls-loop p{margin:4px 0 0;color:var(--text-secondary);font-size:15px}
+  .ls-journey{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+  .ls-journey a{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:rgba(255,255,255,.04);border-top:6px solid var(--c);padding:12px 14px;transition:transform .15s}
+  .ls-journey a:hover{transform:translateY(-3px);background:rgba(255,255,255,.07)}
+  .ls-journey .n{font-family:Anton,Impact,sans-serif;font-size:54px;line-height:.9;color:var(--c)}
+  .ls-journey b{font-family:"Barlow Condensed",sans-serif;font-size:20px;text-transform:uppercase;letter-spacing:.04em;margin:4px 0 6px}
+  .ls-journey ul{margin:0 0 10px;padding-left:18px;color:var(--text-secondary);font-size:15px;line-height:1.4;flex:1}
+  .ls-journey li{margin-bottom:4px}
+  .ls-journey .go{font-family:"Barlow Condensed",sans-serif;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-size:13px}
+  .ls-threads{width:100%;border-collapse:collapse}
+  .ls-threads th,.ls-threads td{padding:9px 8px;border-bottom:1px solid var(--border)}
+  .ls-threads thead th{font-family:Anton,Impact,sans-serif;font-weight:400;font-size:22px;text-align:center}
+  .ls-threads thead th:nth-child(2){color:#ff6a1a}.ls-threads thead th:nth-child(3){color:#4fd8ff}.ls-threads thead th:nth-child(4){color:#3ddc84}.ls-threads thead th:nth-child(5){color:#b99bff}
+  .ls-threads thead th:first-child{text-align:left;font-family:"Barlow Condensed",sans-serif;font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted)}
+  .ls-threads tbody th{text-align:left;font-size:16px;text-transform:none;letter-spacing:0;color:#f4f1e8;font-family:"Barlow Condensed",sans-serif;font-weight:700}.ls-threads tbody th small{display:block;font-weight:500;color:var(--text-muted);font-size:13.5px;text-transform:none;letter-spacing:0}
+  .ls-threads td{text-align:center;font-size:22px;width:13%}
+  .ls-threads td:nth-child(2){color:#ff6a1a}.ls-threads td:nth-child(3){color:#4fd8ff}.ls-threads td:nth-child(4){color:#3ddc84}.ls-threads td:nth-child(5){color:#b99bff}
+  @media (max-width:900px){.ls-journey,.ls-loop,.ls-uses{grid-template-columns:1fr 1fr}.ls-loop>div::after{display:none}.ls-formtxt{grid-template-columns:1fr 1fr}}
+  @media (max-width:640px){.ls-hero{grid-template-columns:1fr;gap:4px}.ls-num{font-size:84px}.ls-halves,.ls-ingr,.ls-pairs,.ls-songs,.ls-journey,.ls-loop{grid-template-columns:1fr}.ls-bass .row{grid-template-columns:repeat(4,1fr)}.ls-bass .row .song{grid-column:1/-1}.ls-bass .hd span:first-child{display:none}.ls-bass b{font-size:19px}.ls-chain b{font-size:22px;padding:4px 10px}}
+
+  /* medley reordering */
+  .md-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:10px;color:var(--text-secondary);font-size:15px}
+  .md-tools b{color:#ffd23f}
+  .md-tools button{background:transparent;border:2px solid #ffd23f;color:#ffd23f;padding:5px 12px;font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;cursor:pointer}
+  .md-move{display:flex;flex-direction:column;gap:3px;margin-top:8px;align-items:center}
+  .md-move button{width:34px;height:26px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:var(--text-secondary);cursor:pointer;font-size:11px;padding:0}
+  .md-move button:disabled{opacity:.25;cursor:default}
+  .md-move .md-drag{height:34px;font-size:20px;cursor:grab;touch-action:none;color:#ffd23f;border-color:rgba(255,210,63,.5)}
+  #md-list.reordering .md-song{transition:none;margin-bottom:6px}
+  #md-list.reordering .md-song:not(.lifted){opacity:.7}
+  .md-song.lifted{outline:3px solid #ffd23f;box-shadow:0 12px 30px rgba(0,0,0,.5);position:relative;z-index:2}
+  .md-song.lifted .md-drag{cursor:grabbing}
+  .md-link.gen{border-style:dashed}
+  @media (max-width:640px){.md-song .num{display:flex;align-items:center;gap:14px}.md-move{flex-direction:row;margin-top:0}.md-move button{height:34px;width:38px}}
+  .md-link .lk small{display:block;font-size:10.5px;letter-spacing:.08em;color:#ffd23f;margin-top:2px}
+
+  /* chord playback */
+  .md-chords .chd { transition: background .1s, transform .1s; -webkit-tap-highlight-color: transparent; }
+  .md-chords .chd:hover { background: rgba(255,255,255,.14); }
+  .md-chords .chd.on { background: var(--c, #ffd23f); color: #0b1a33; transform: translateY(-2px); }
+  .md-link .md-chords .chd.on { background: #ffd23f; }
+  .md-play { width: 38px; min-height: 34px; border: 0; background: #ffd23f; color: #0b1a33; font-size: 15px; cursor: pointer; margin-left: 4px; display: grid; place-items: center; padding: 0 0 0 2px; }
+  .md-play.playing { background: #ff6a1a; padding: 0; }
+  .md-play:hover { filter: brightness(1.1); }
+
+  /* staff notation */
+  .md-staff { grid-column: 2 / -1; margin-top: 10px; background: #f6f1e4; border-radius: 4px; padding: 4px 2px; min-height: 60px; color: #111; position: relative; overflow: hidden; }
+  .md-staff svg { display: block; }
+  .md-staff .st-hl { position: absolute; background: rgba(255, 106, 26, .18); border-left: 3px solid #ff6a1a; pointer-events: none; transition: left .08s; }
+  .md-staff .st-x { position: absolute; right: 10px; top: 4px; font: 400 18px var(--display); color: #0b1a33; }
+  .md-staff .st-off { padding: 14px; color: #555; font-size: 14px; }
+  .md-link .md-staff { background: #fbf3d4; }
+  @media (max-width: 800px) { .md-song .md-staff, .md-link .md-staff { grid-column: 1 / -1; } }
+  @media (min-width: 1100px) {
+    .md-song { grid-template-columns: 74px minmax(300px, .75fr) minmax(0, 1.6fr); }
+    .md-link { grid-template-columns: 74px minmax(278px, .75fr) minmax(0, 1.6fr); }
+    .md-song .md-staff, .md-link .md-staff { grid-column: auto; margin-top: 0; align-self: start; }
+  }
+</style>
+  <script src="vendor/vexflow.js"></script>
+</head>
+<body class="hq">
+<div class="wrap">
+  <nav class="tabs" aria-label="View">
+    <a href="#" class="brand" data-view="home">PIANO<em>HQ</em></a>
+    <a href="#" data-view="home">Home</a>
+    <a href="#lessons" data-view="lessons">Lessons</a>
+    <a href="#routine" data-view="routine">Practice</a>
+    <a href="#takeaways" data-view="takeaways">Takeaways</a>
+    <a href="#listening" data-view="listening">Listening quiz</a>
+    <a href="#medley" data-view="medley">Medley</a>
+  </nav>
+
+  <!-- ================= Home ================= -->
+  <main id="home" hidden>
+    <section class="ph-hero">
+      <div class="ph-count"><span class="n" id="ph-pct"></span><span class="u">Medley ready</span></div>
+      <div>
+        <div class="ph-kicker">Learning piano by chords, with Manu</div>
+        <div class="ph-h">Piano <em>HQ</em></div>
+        <p class="ph-lede">Your lessons, daily practice, ear training and the ten-song intros medley in one place. Each card opens a section.</p>
+      </div>
+    </section>
+    <section class="ph-stats" id="ph-stats"></section>
+    <div class="ph-grid" id="ph-grid"></div>
+  </main>
+
+  <!-- ================= Overview ================= -->
+  <main id="lessons" hidden>
+    <header>
+      <h1>Piano lessons</h1>
+      <div class="sub">Learning piano by chords, with Manu · lessons 20–23</div>
+    </header>
+
+    <div class="card">
+      <div class="eyebrow">Where you are now</div>
+      <p class="lead" style="margin:0 0 8px">Your latest lesson moved from <b>shapes</b> to <b>comparing progressions</b>: hearing how chords a third apart do similar jobs with different colours, and spotting “5 of” dominant chains in songs.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:6px">
+        <span class="chip accent">I–V–vi–IV vs I–iii–vi–IV</span>
+        <span class="chip accent">1–3–4–5 bassline: I<sub>b</sub> vs iii</span>
+        <span class="chip accent">D7 → Gm7 → C7 → Fmaj7</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Manu’s method in one loop</h2>
+      <div class="card-sub">The overall teaching that runs through every lesson, with half your time kept for play</div>
+      <div class="ls-loop">
+        <div style="--c:#ff6a1a"><span>1</span><b>Understand the system</b><p>Every note and chord has a number. The relations are always true, in any key: the memory muscle, not muscle memory.</p></div>
+        <div style="--c:#ffd23f"><span>2</span><b>Hear it</b><p>Play without looking, sing along, pick tunes up by ear, and spot the numbers in songs you know.</p></div>
+        <div style="--c:#4fd8ff"><span>3</span><b>Move it</b><p>New keys, new grooves, new orders. Re-shape chords so they share notes and move by small steps.</p></div>
+        <div style="--c:#b99bff"><span>4</span><b>Make music</b><p>Arrange: melody, harmony and bass, combined in pairs, played with nuance and expression.</p></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The journey so far</h2>
+      <div class="card-sub">The key learnings from each lesson · open one for the full notes</div>
+      <div class="ls-journey">
+        <a href="#l20" style="--c:#ff6a1a"><span class="n">20</span><b>Rule of halves</b><ul><li>50% practice, 50% play (half playing, half tinkering)</li><li>Play without looking, sing along: hear the shape</li><li>Next 10 sessions: Manu arranges, then you do</li><li>Great Gig in the Sky: A–B–A, 2–5 in F</li></ul><span class="go">Lesson 20 →</span></a>
+        <a href="#l21" style="--c:#4fd8ff"><span class="n">21</span><b>The memory muscle</b><ul><li>1–5–6–4: depth, variation, one change at a time</li><li>Find the shared note: D is 5 of chord 1 and 1 of chord 5</li><li>The melody is already there: 1 → 7 of the key</li><li>Next: 1–6–4–5 · Teenage Kicks · Let It Be in D</li></ul><span class="go">Lesson 21 →</span></a>
+        <a href="#l22" style="--c:#3ddc84"><span class="n">22</span><b>Pattern spotting &amp; Let It Be</b><ul><li>Your crossover form: transpose, borrow, train the ear</li><li>Link the feel of a move to its sound, in new keys</li><li>Melody, harmony, bass: harmony can be implied</li><li>Performance is the challenge: combine in pairs</li></ul><span class="go">Lesson 22 →</span></a>
+        <a href="#l23" style="--c:#b99bff"><span class="n">23</span><b>Comparing progressions</b><ul><li>Same 1–3–4–5 bass: I<sub>b</sub> in one song, iii in another</li><li>iii is a cousin of V: both hold note 7</li><li>Add I–iii–vi–IV into rotation</li><li>“5 of” chains: D7 → Gm7 → C7 → Fmaj7</li></ul><span class="go">Lesson 23 →</span></a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Threads through the lessons</h2>
+      <div class="card-sub">The ideas Manu keeps coming back to, and where each one shows up</div>
+      <div class="table-wrap"><table class="ls-threads">
+        <thead><tr><th>Thread</th><th>20</th><th>21</th><th>22</th><th>23</th></tr></thead>
+        <tbody>
+          <tr><th>Think in numbers<small>Chords and notes by number, not just letters</small></th><td title="Chords by number, numbers within a chord">●</td><td title="Numbers always true in any key">●</td><td title="Crossovers, chords by number by ear">●</td><td title="Ib vs iii, “5 of”">●</td></tr>
+          <tr><th>Ear first<small>Hear it before you see it</small></th><td title="No looking, singing, tunes by ear">●</td><td title="Teenage Kicks by ear">●</td><td title="Relative pitch">●</td><td title="Spot progressions in songs">●</td></tr>
+          <tr><th>Shared notes &amp; smooth moves<small>Re-shape chords so little moves</small></th><td></td><td title="D held from chord 1 to chord 5">●</td><td title="Crossovers as voicing shorthand">●</td><td title="Chords a third apart share notes">●</td></tr>
+          <tr><th>Variation &amp; new keys<small>Same idea, many ways</small></th><td></td><td title="Keys, grooves, orders">●</td><td title="Play in new keys">●</td><td title="Swap V for iii">●</td></tr>
+          <tr><th>Arranging &amp; performance<small>From chords to music</small></th><td title="Great Gig in the Sky, arrangement demos">●</td><td title="Let It Be in D">●</td><td title="Three ingredients, pairs">●</td><td></td></tr>
+          <tr><th>Write it down<small>A new form shows a new angle</small></th><td title="Writing chords by number, the chord grid">●</td><td title="Write things down">●</td><td title="Write-ups in different forms">●</td><td></td></tr>
+          <tr><th>Play and tinker<small>Half your time, no pressure</small></th><td title="Rule of halves">●</td><td></td><td title="Tinker with one part">●</td><td></td></tr>
+        </tbody></table></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <div class="eyebrow">Today’s session</div>
+        <h2 id="ov-day"></h2>
+        <div class="muted" id="ov-theme" style="margin-bottom:8px"></div>
+        <ul class="tight" id="ov-tasks"></ul>
+        <p style="margin:12px 0 0"><a href="#routine">Open the full week →</a></p>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Before your next lesson</div>
+        <h2>Be ready to show Manu</h2>
+        <ul class="tight">
+          <li>The <b>1–3–4–5 bassline</b> both ways in D and E♭: <span class="chord">D–D/F♯–G–A</span> and <span class="chord">E♭–Gm–A♭–B♭</span>, and say what the “3” is in each</li>
+          <li><b>I–iii–vi–IV</b> in a key you didn’t practise in the lesson, and how it feels next to I–V–vi–IV</li>
+          <li>The <b>dominant chain</b> <span class="chord">D7–Gm7–C7–Fmaj7</span>, smooth, with clean pedal dips</li>
+          <li>One song where you’ve spotted a <b>“5 of”</b> move or a <b>third-apart swap</b> yourself</li>
+          <li>Progress on <b>Teenage Kicks</b> by ear and <b>Let It Be in D</b></li>
+        </ul>
+      </div>
+    </div>
+  </main>
+<main id="l20" hidden>
+<section class="ls-hero" style="--c:#ff6a1a"><div class="ls-num"><small>Lesson</small>20</div><div><h1>Rule of halves</h1><div class="sub">Practice overview, the next ten sessions, repertoire, and Great Gig in the Sky</div><div class="ls-chips"><span class="chip accent">50/50 practice and play</span><span class="chip accent">Play without looking</span><span class="chip accent">Great Gig in the Sky: A–B–A</span></div></div></section>
+<div class="card">
+  <h2>The rule of halves</h2>
+  <div class="card-sub">How Manu wants your piano time split</div>
+  <div class="ls-halves">
+    <div class="half" style="--c:#ff6a1a"><div class="pct">50%</div><b>Practice</b><p>Any chords by number, and any numbers within a chord: playing them <i>and</i> writing them.</p></div>
+    <div class="half split"><div class="pct" style="color:#4fd8ff">50%</div><b>Play</b>
+      <div class="ls-sub2"><div style="--c:#4fd8ff"><span>25%</span><b>Playing</b><p>Songs and pieces, start to finish.</p></div><div style="--c:#ffd23f"><span>25%</span><b>Tinkering</b><p>Messing about: no goal, just exploring.</p></div></div></div>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h2>Tinkering time</h2>
+    <div class="card-sub">What to do in the messing-about half</div>
+    <div class="ls-icons">
+      <div><span class="ic" style="--c:#4fd8ff">◐</span><b>Play without looking at the keyboard</b><p>Find chords by feel and sound, not sight.</p></div>
+      <div><span class="ic" style="--c:#ffd23f">♪</span><b>Sing along</b><p>Your voice and hands working on the same line.</p></div>
+      <div><span class="ic" style="--c:#3ddc84">◎</span><b>Great ear development</b><p>You start <i>hearing the shape</i> of what you play.</p></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2>The next 10 sessions</h2>
+    <div class="card-sub">Manu’s plan for lessons 21–30</div>
+    <ol class="ls-steps">
+      <li style="--c:#ff6a1a"><b>Manu demos a full arrangement</b><span>and breaks down his process step by step</span></li>
+      <li style="--c:#ffd23f"><b>The same process, led by you</b><span>you make the arranging decisions, Manu guides</span></li>
+      <li style="--c:#4fd8ff"><b>Lots of bits of tunes by ear</b><span>alongside both</span></li>
+    </ol>
+  </div>
+</div>
+<div class="card">
+  <h2>Potential repertoire</h2>
+  <div class="card-sub">Where the arrangements will come from</div>
+  <div class="grid2" style="margin:0">
+    <div class="ls-rep" style="--c:#4fd8ff"><div class="who">Manu’s picks · 20th-century pop</div><div class="ls-chips"><span class="chip">Jackson Browne</span><span class="chip">Eagles</span><span class="chip">Doobie Brothers</span><span class="chip">Steely Dan</span><span class="chip">Sam Cooke</span><span class="chip">Percy Sledge</span><span class="chip">Marvin Gaye</span></div></div>
+    <div class="ls-rep" style="--c:#ff6a1a"><div class="who">Your favourites · prog and more</div><div class="ls-chips"><span class="chip accent">The Great Gig in the Sky</span><span class="chip accent">What a Fool Believes</span></div></div>
+  </div>
+</div>
+<div class="card">
+  <h2>The Great Gig in the Sky: the map</h2>
+  <div class="card-sub">Three harmonic parts, A–B–A, with the intensity building through the piece</div>
+  <svg viewBox="0 0 900 200" class="ls-form" role="img" aria-label="Form: A intro, B solo, short transition, A again with the solo continuing">
+    <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#4fd8ff" stop-opacity=".15"/><stop offset=".45" stop-color="#ff6a1a" stop-opacity=".55"/><stop offset="1" stop-color="#ff6a1a" stop-opacity=".4"/></linearGradient></defs>
+    <path d="M0,150 C120,148 200,130 300,95 C360,72 420,48 520,42 C560,40 580,46 600,50 C700,56 800,52 900,60 L900,160 L0,160 Z" fill="url(#gg)"/>
+    <text x="8" y="22" class="fl">INTENSITY →</text>
+    <g class="seg"><rect x="0" y="160" width="300" height="38" fill="#4fd8ff"/><text x="150" y="185">A · INTRO</text></g>
+    <g class="seg"><rect x="303" y="160" width="270" height="38" fill="#ff6a1a"/><text x="438" y="185">B · SOLO</text></g>
+    <g class="seg"><rect x="576" y="160" width="60" height="38" fill="#ffd23f"/><text x="606" y="185" font-size="11">LINK</text></g>
+    <g class="seg"><rect x="639" y="160" width="261" height="38" fill="#b99bff"/><text x="770" y="185">A · SOLO GOES ON</text></g>
+  </svg>
+  <div class="ls-formtxt">
+    <div style="--c:#4fd8ff"><b>A · Intro</b><p>Very sparse chords, slowly building up the groove and dynamic. The slide guitar joins to build intensity: emulate it with some <b>chromatic middle parts</b>.</p></div>
+    <div style="--c:#ff6a1a"><b>B · Solo</b><p><b>2–5 in F</b> (G minor → C). Play it as a <b>G blues over a left-hand stride</b>: jumping bass and chord.</p></div>
+    <div style="--c:#ffd23f"><b>Short transition</b><p>Different chords; the solo continues across them.</p></div>
+    <div style="--c:#b99bff"><b>A again</b><p>The A-section chords, played like the B section, with the solo still going. The last chord changes: <b>2, 5, 2, 5, 2</b>, not 2, 5, 2, 5, 1, so it ends unresolved.</p></div>
+  </div>
+  <div class="ls-task"><b>Your task:</b> make a chord grid copying the shapes, labelling each one with the numbers in the chord (which note is 1, 3, 5, 7). Include root-position shapes for reference, but don’t label those.</div>
+</div>
+</main>
+<main id="l21" hidden>
+<section class="ls-hero" style="--c:#4fd8ff"><div class="ls-num"><small>Lesson</small>21</div><div><h1>The memory muscle</h1><div class="sub">Chord practice on 1–5–6–4: depth, variation, and moving one change at a time</div><div class="ls-chips"><span class="chip accent">1–5–6–4</span><span class="chip accent">Shared notes</span><span class="chip accent">1–6–4–5 next</span></div></div></section>
+<div class="ls-mission"><small>Mission statement</small>“Not muscle memory, but the memory muscle.”<span>Know <i>why</i> each finger goes where it goes, so it works in any key.</span></div>
+<div class="grid3">
+  <div class="card ls-pillar" style="--c:#ff6a1a"><div class="k">01</div><h3>Finding depth</h3><ul class="tight">
+    <li>Engage with the system, and think of it as the muscle</li><li>Numbers <i>and</i> letters, together</li><li>Any note always has a number in the key</li><li>Number relations between chords are always the same</li></ul></div>
+  <div class="card ls-pillar" style="--c:#ffd23f"><div class="k">02</div><h3>Finding variation</h3><ul class="tight"><li>Change the key</li><li>Change the groove</li><li>Change the order of the chords</li></ul></div>
+  <div class="card ls-pillar" style="--c:#4fd8ff"><div class="k">03</div><h3>Expanding the process</h3><ul class="tight"><li>Look at one change at a time</li><li>Change the shape of the chords so they move easily</li><li>Find the note they share</li></ul></div>
+</div>
+<div class="card">
+  <h2>One change at a time: G (chord 1) → D (chord 5)</h2>
+  <div class="card-sub">Key of G · <span style="color:#ff6a1a">■</span> chord 1 · <span style="color:#4fd8ff">■</span> chord 5 · <span style="color:#ffd23f">■</span> shared note · numbers are the note’s place in each chord</div>
+  <div class="grid2" style="margin:0">
+    <div><div class="ls-kbh">Both in root position <span class="bad">big jump</span></div><svg viewBox="0 0 364 118" class="kb" role="img" aria-label="Root position G to D: everything jumps except D"><rect x="1" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="27" y="0" width="24" height="96" rx="3" fill="#ff6a1a"/><text x="39.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">G</text><text x="39.0" y="113" text-anchor="middle" class="kbn">1</text><rect x="53" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="79" y="0" width="24" height="96" rx="3" fill="#ff6a1a"/><text x="91.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">B</text><text x="91.0" y="113" text-anchor="middle" class="kbn">3</text><rect x="105" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="131" y="0" width="24" height="96" rx="3" fill="#ffd23f"/><text x="143.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">D</text><text x="143.0" y="113" text-anchor="middle" class="kbn">5 → 1</text><rect x="157" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="183" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="209" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="235" y="0" width="24" height="96" rx="3" fill="#4fd8ff"/><text x="247.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">A</text><text x="247.0" y="113" text-anchor="middle" class="kbn">5</text><rect x="261" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="287" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="313" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="339" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="17.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="43.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="69.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="121.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="147.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="199.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#4fd8ff" stroke="#0b1a33" stroke-width="1.5"/><text x="208.0" y="49.599999999999994" text-anchor="middle" class="kbl" font-size="10" fill="#0b1a33">F♯</text><text x="208.0" y="113" text-anchor="middle" class="kbn">3</text><rect x="225.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="251.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="303.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="329.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/></svg><p class="muted">G–B–D up to D–F♯–A: the whole hand moves.</p></div>
+    <div><div class="ls-kbh">Re-shaped <span class="good">tiny moves</span></div><svg viewBox="0 0 364 118" class="kb" role="img" aria-label="Smooth voicing: D stays, G steps to F sharp, B steps to A"><rect x="1" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="27" y="0" width="24" height="96" rx="3" fill="#ff6a1a"/><text x="39.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">G</text><text x="39.0" y="113" text-anchor="middle" class="kbn">1</text><rect x="53" y="0" width="24" height="96" rx="3" fill="#4fd8ff"/><text x="65.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">A</text><text x="65.0" y="113" text-anchor="middle" class="kbn">5</text><rect x="79" y="0" width="24" height="96" rx="3" fill="#ff6a1a"/><text x="91.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">B</text><text x="91.0" y="113" text-anchor="middle" class="kbn">3</text><rect x="105" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="131" y="0" width="24" height="96" rx="3" fill="#ffd23f"/><text x="143.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">D</text><text x="143.0" y="113" text-anchor="middle" class="kbn">5 → 1</text><rect x="157" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="183" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="209" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="235" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="261" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="287" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="313" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="339" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="17.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#4fd8ff" stroke="#0b1a33" stroke-width="1.5"/><text x="26.0" y="49.599999999999994" text-anchor="middle" class="kbl" font-size="10" fill="#0b1a33">F♯</text><text x="26.0" y="113" text-anchor="middle" class="kbn">3</text><rect x="43.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="69.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="121.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="147.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="199.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="225.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="251.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="303.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="329.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/></svg><p class="muted">D stays put. G steps down to F♯, B steps down to A. Left hand always plays 1 of the chord: G, then D.</p></div>
+  </div>
+  <div class="ls-truth"><b>Always true, in any major or minor key</b>
+    <div class="ls-eq"><span class="n" style="--c:#ffd23f">D</span> = <b>5 of the key</b> = <b>5 of chord 1</b> = <b>1 of chord 5</b></div>
+    <div class="ls-eq"><span class="n" style="--c:#b99bff">B</span> = <b>3 of chord 1</b> = <b>5 of chord 6</b></div></div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h2>Finding the melody in it</h2>
+    <div class="card-sub">The top line already moves: G → F♯ is 1 of the key to 7 of the key</div>
+    <table class="ls-beats"><thead><tr><th></th><th>1</th><th>2</th><th>3</th><th>4</th><th>+</th></tr></thead><tbody>
+      <tr><th>Top</th><td>D</td><td>D</td><td>D</td><td>D</td><td></td></tr>
+      <tr><th>Middle</th><td>B</td><td>B</td><td>B</td><td>B</td><td></td></tr>
+      <tr><th>Moving</th><td>G</td><td>G</td><td>D</td><td>G</td><td class="pu">A</td></tr></tbody></table>
+    <p class="muted" style="margin:8px 0 0">The last time you hear the chord, add <b>A</b> after G as a <b>pickup</b> into the next one. Laid out as in your lesson notes, with beat numbers across the top.</p>
+  </div>
+  <div class="card">
+    <h2>Next variation</h2>
+    <div class="card-sub">The next most standard progression</div>
+    <div class="ls-prog"><span style="--c:#ff6a1a">1</span><span style="--c:#4fd8ff">6</span><span style="--c:#b99bff">4</span><span style="--c:#ffd23f">5</span></div>
+    <p style="margin:6px 0 0"><b>1–6–4–5</b>, the “50s progression”. In G: <span class="chord">G–Em–C–D</span>. The same four chords as 1–5–6–4, in a new order.</p>
+    <h3 style="margin-top:14px">Supporting tips</h3><ul class="tight"><li>Use the scale pattern to find each chord’s notes</li><li>Write things down</li></ul>
+  </div>
+</div>
+<div class="card">
+  <h2>Little projects</h2>
+  <div class="grid2" style="margin:0">
+    <div class="ls-proj" style="--c:#ff6a1a"><b>Teenage Kicks</b><span>Work it out by ear</span></div>
+    <div class="ls-proj" style="--c:#4fd8ff"><b>Let It Be, in D</b><span>Move it out of C using the numbers</span></div>
+  </div>
+</div>
+</main>
+<main id="l22" hidden>
+<section class="ls-hero" style="--c:#3ddc84"><div class="ls-num"><small>Lesson</small>22</div><div><h1>Pattern spotting, and arranging Let It Be</h1><div class="sub">Why your crossover form matters, what’s next, and the three ingredients of an arrangement</div><div class="ls-chips"><span class="chip accent">Crossovers</span><span class="chip accent">Melody · harmony · bass</span><span class="chip accent">Combine in pairs</span></div></div></section>
+<div class="card">
+  <h2>Your crossover form</h2>
+  <div class="card-sub">Manu: “Great job forming your own form for recognising crossovers.” Why it pays off:</div>
+  <div class="ls-uses">
+    <div style="--c:#ff6a1a"><b>Transposing</b><p>Take a piece to whatever key suits the moment best.</p></div>
+    <div style="--c:#ffd23f"><b>Borrowing ideas</b><p>Extract an idea from any song and adapt it.</p></div>
+    <div style="--c:#4fd8ff"><b>Hearing inspiration</b><p>Notice what’s going on when you listen.</p></div>
+    <div style="--c:#3ddc84"><b>Relative pitch</b><p>Very, very useful: recognise chords and intervals by number just by hearing them.</p></div>
+  </div>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h2>Next steps</h2>
+    <ul class="tight">
+      <li><b>Write it up in different forms</b>: each may reveal another angle on the same understanding</li>
+      <li><b>Focus on playing</b>, especially in new keys, linking the sensation of the movement to the sound of it</li>
+      <li><b>Practical use:</b> the crossovers are shorthand for which shapes to combine so chords voice-lead well</li></ul>
+  </div>
+  <div class="card">
+    <h2>Arranging, in a sentence</h2>
+    <p class="lead" style="margin:0">Mostly a skill of <b>capturing the general patterns and structures</b> of a piece, as applied to your instrument.</p>
+  </div>
+</div>
+<div class="card">
+  <h2>Let It Be: the three ingredients</h2>
+  <div class="card-sub">What each one does</div>
+  <div class="ls-ingr">
+    <div style="--c:#ff6a1a"><div class="t">Melody</div><p>Supported by the chord. Can be an <b>interpretation</b> of the original: change the rhythm slightly, decorate it or simplify it.</p></div>
+    <div style="--c:#4fd8ff"><div class="t">Harmony</div><p>Marks the chord change itself and supports the groove rhythmically. Can sometimes just be <b>implied</b>, and doesn’t need to be there all the time.</p></div>
+    <div style="--c:#b99bff"><div class="t">Bassline</div><p>Keeps the groove, spells the chord changes, or both. You want groove, and the <b>left hand</b> is often where it starts.</p></div>
+  </div>
+</div>
+<div class="card">
+  <h2>Performance: combine them in pairs</h2>
+  <div class="ls-quote">“The biggest opportunity for growth here is that the performance application of it with nuance and expression is now the challenge.”</div>
+  <div class="ls-pairs">
+    <div><span class="dot" style="background:#ff6a1a"></span><span class="dot" style="background:#4fd8ff"></span><b>Melody + occasional chord support</b><p>All in the right hand.</p></div>
+    <div><span class="dot" style="background:#ff6a1a"></span><span class="dot" style="background:#b99bff"></span><b>Melody + walking octaves</b><p>Tune on top, left hand walks.</p></div>
+    <div><span class="dot" style="background:#4fd8ff"></span><span class="dot" style="background:#b99bff"></span><b>Chord shapes + walking octaves</b><p>The shapes carry the melody.</p></div>
+  </div>
+  <p class="muted" style="margin:12px 0 0"><b>From the summary video:</b> adjust chord shapes to meet the melody, add left-hand replays rather than only playing on the change, use a light pedal dip at the end of each chord, and shape note length and volume. Enjoy tinkering with one part rather than trying to master the whole arrangement.</p>
+</div>
+</main>
+<main id="l23" hidden>
+<section class="ls-hero" style="--c:#b99bff"><div class="ls-num"><small>Lesson</small>23</div><div><h1>Comparing chord progressions</h1><div class="sub">Same bassline, different chords · iii as a cousin of V · “5 of” dominant chains</div><div class="ls-chips"><span class="chip accent">1–3–4–5 bassline</span><span class="chip accent">I–iii–vi–IV</span><span class="chip accent">D7 → Gm7 → C7 → Fmaj7</span></div></div></section>
+<div class="card">
+  <h2>Same bassline, different chord</h2>
+  <div class="card-sub">Both songs walk the bass 1–3–4–5. The “3” is a different chord in each</div>
+  <div class="ls-bass">
+    <div class="row hd"><span></span><span>1</span><span>3</span><span>4</span><span>5</span></div>
+    <div class="row"><span class="song">Thinking Out Loud<small>D major · all triads</small></span><b>D<small>I</small></b><b class="hl" style="--c:#4fd8ff">D/F♯<small>I<sub>b</sub>: 3rd of chord I in the bass</small></b><b>G<small>IV</small></b><b>A<small>V</small></b></div>
+    <div class="row"><span class="song">Let’s Get It On<small>E♭ major</small></span><b>E♭<small>I</small></b><b class="hl" style="--c:#b99bff">Gm<small>iii: root of chord iii</small></b><b>A♭<small>IV</small></b><b>B♭<small>V</small></b></div>
+  </div>
+  <p class="muted" style="margin:10px 0 0">“b” means the 3rd of the chord is the bass note. Also on four chords: <b>The Tide Is High</b> (B major) and <b>A Message to You Rudy</b> (C) are both I–I–IV–V.</p>
+</div>
+<div class="grid2">
+  <div class="card">
+    <h2>iii and V: cousins</h2>
+    <div class="card-sub">In D: <span style="color:#b99bff">■</span> iii = F♯m · <span style="color:#4fd8ff">■</span> V = A · <span style="color:#ffd23f">■</span> shared · numbers: iii · V</div>
+    <svg viewBox="0 0 208 118" class="kb" style="max-width:280px" role="img" aria-label="Chord iii F sharp minor and chord V A major in D share A and C sharp"><rect x="1" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="27" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="53" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="79" y="0" width="24" height="96" rx="3" fill="#ffd23f"/><text x="91.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">A</text><text x="91.0" y="113" text-anchor="middle" class="kbn">3 · 1</text><rect x="105" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="131" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="157" y="0" width="24" height="96" rx="3" fill="#f4f1e8"/><rect x="183" y="0" width="24" height="96" rx="3" fill="#4fd8ff"/><text x="195.0" y="86" text-anchor="middle" class="kbl" fill="#0b1a33">E</text><text x="195.0" y="113" text-anchor="middle" class="kbn">5</text><rect x="43.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#b99bff" stroke="#0b1a33" stroke-width="1.5"/><text x="52.0" y="49.599999999999994" text-anchor="middle" class="kbl" font-size="10" fill="#0b1a33">F♯</text><text x="52.0" y="113" text-anchor="middle" class="kbn">1</text><rect x="69.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="95.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/><rect x="147.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#ffd23f" stroke="#0b1a33" stroke-width="1.5"/><text x="156.0" y="49.599999999999994" text-anchor="middle" class="kbl" font-size="10" fill="#0b1a33">C♯</text><text x="156.0" y="113" text-anchor="middle" class="kbn">5 · 3</text><rect x="173.68" y="0" width="16.64" height="57.599999999999994" rx="2" fill="#0b1a33" stroke="#0b1a33" stroke-width="1.5"/></svg>
+    <div class="ls-quote">“They both pose a question… they both contain note 7 of the key. They have a very different colour.”</div>
+    <p class="muted" style="margin:0">Chord iii can be thought of as the minor version of chord V. Chords a third apart share notes like this.</p>
+  </div>
+  <div class="card">
+    <h2>The exercise</h2>
+    <div class="ls-prog small"><span style="--c:#ff6a1a">I</span><span style="--c:#4fd8ff">V</span><span style="--c:#3ddc84">vi</span><span style="--c:#f4f1e8">IV</span></div>
+    <div class="ls-vs">swap V for iii</div>
+    <div class="ls-prog small"><span style="--c:#ff6a1a">I</span><span style="--c:#b99bff">iii</span><span style="--c:#3ddc84">vi</span><span style="--c:#f4f1e8">IV</span></div>
+    <p style="margin:8px 0 0">Add <b>I–iii–vi–IV</b> into rotation. Play both in any key and compare, or replace I–V–vi–IV with it for a while.</p>
+  </div>
+</div>
+<div class="card">
+  <h2>Hear it in songs</h2>
+  <div class="ls-songs">
+    <div><b>Ain’t No Sunshine</b><span class="chord">iii – V – vi</span><p>…and stay on vi</p></div>
+    <div><b>What Was I Made For</b><span class="chord">I – iii – IVmaj7</span><p>End of a section: vi – iii – IV. Pre-chorus ii – ii – V – V, set up by a iii in the last bar before.</p></div>
+  </div>
+</div>
+<div class="card">
+  <h2>The dominant chain</h2>
+  <div class="card-sub">Each chord is the “5 of” the next: its root sits a 5th above the next chord’s root</div>
+  <div class="ls-chain"><b style="--c:#ff6a1a">D7</b><i>5 of →</i><b style="--c:#ffd23f">Gm7</b><i>5 of →</i><b style="--c:#4fd8ff">C7</b><i>5 of →</i><b style="--c:#b99bff">Fmaj7</b><i class="no">F isn’t 5 of D: not a full circle</i></div>
+  <p class="muted" style="margin:10px 0 0">Look out for any progression where one chord’s root sits a 5th above the next. Songs to explore: Randy Newman (You’ve Got a Friend in Me, If I Didn’t Have You), I Wish I Knew How It Would Feel to Be Free, Nobody Knows You When You’re Down and Out.</p>
+</div>
+</main>
+
+
+  <!-- ================= Practice routine ================= -->
+  <main id="routine" hidden>
+    <header>
+      <h1>Practice routine</h1>
+      <div class="sub">About 30 minutes a day, built from your latest lesson with Manu · tick things off as you go</div>
+    </header>
+
+    <div class="card">
+      <h2>The shape of every session</h2>
+      <div class="card-sub" style="margin:0">Same five blocks each day; the key and the song change. Keep the habits from the Let It Be lesson running through all of it: a light pedal dip on each change, a left hand that keeps the groove, and humming the line that moves.</div>
+      <div class="bar" aria-hidden="true">
+        <span style="flex:5;--o:.45"></span><span style="flex:8;--o:.6"></span><span style="flex:5;--o:.75"></span><span style="flex:6;--o:.9"></span><span style="flex:6;--o:1"></span>
+      </div>
+      <div class="blocks">
+        <div class="block"><span class="mins">5 min</span><b>1 · Crossovers, eyes closed</b><p>The four crossover moves in the key of the day. Hum the voice that moves, so the feel and the sound join up.</p></div>
+        <div class="block"><span class="mins">8 min</span><b>2 · Progression swap</b><p>4 bars of I–V–vi–IV, then 4 of I–iii–vi–IV. Hear iii as the softer “question” in place of V.</p></div>
+        <div class="block"><span class="mins">5 min</span><b>3 · 1–3–4–5 bassline</b><p>Same bass, two readings of the 3: I<sub>b</sub> (Thinking Out Loud) vs iii (Let’s Get It On).</p></div>
+        <div class="block"><span class="mins">6 min</span><b>4 · Dominant chain</b><p>D7–Gm7–C7–Fmaj7. Guide tones first (3rds and 7ths), then full chords. Sing the root each chord pulls to.</p></div>
+        <div class="block"><span class="mins">6 min</span><b>5 · Song chunk</b><p>One phrase from the day’s song, played 2–3 different ways. Pedal dip, LH replays, hum along.</p></div>
+      </div>
+    </div>
+
+    <div class="card" style="padding-bottom:6px">
+      <div style="display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px">
+        <h2 style="margin:0">This week</h2>
+        <span class="progress" id="rt-progress"></span>
+        <button class="reset" id="rt-reset" type="button">Start a new week</button>
+      </div>
+      <div class="days" id="rt-days"></div>
+      <p class="note">Ticks are saved in this browser only. “Start a new week” clears them.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Cheat sheet: the four crossovers</h2>
+        <div class="card-sub">Right-hand moves from your “pattern spotting” lesson, shown in C. The rule is the same in every key.</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Move</th><th>In C</th><th>What your hand does</th></tr></thead>
+          <tbody>
+            <tr><td>I ↔ vi</td><td class="chord">C ↔ Am</td><td>Keep two notes (C, E). Only the top note moves: G ↔ A.</td></tr>
+            <tr><td>I ↔ IV</td><td class="chord">C ↔ F</td><td>Keep the bottom note (C). The top two step up: E→F, G→A.</td></tr>
+            <tr><td>V → I</td><td class="chord">G → C</td><td>Keep the top note (G). The bottom two step up: B→C, D→E.</td></tr>
+            <tr><td>IV ↔ V</td><td class="chord">F ↔ G</td><td>No shared notes. Keep the shape and slide the whole hand one step.</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <h2>Cheat sheet: this lesson’s progressions</h2>
+        <div class="card-sub">Numbers first, so you can take them to any key.</div>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Song / idea</th><th>Numbers</th><th>In its key</th></tr></thead>
+          <tbody>
+            <tr><td>Thinking Out Loud</td><td>I – I<sub>b</sub> – IV – V</td><td class="chord">D – D/F♯ – G – A</td></tr>
+            <tr><td>Let’s Get It On</td><td>I – iii – IV – V</td><td class="chord">E♭ – Gm – A♭ – B♭</td></tr>
+            <tr><td>Pop progression</td><td>I – V – vi – IV</td><td class="chord">C – G – Am – F</td></tr>
+            <tr><td>…its cousin</td><td>I – iii – vi – IV</td><td class="chord">C – Em – Am – F</td></tr>
+            <tr><td>Ain’t No Sunshine</td><td>vi – iii – V – vi</td><td class="chord">Am – Em – G – Am</td></tr>
+            <tr><td>What Was I Made For</td><td>I – iii – IVmaj7</td><td class="chord">C – Em – Fmaj7</td></tr>
+            <tr><td>The Tide Is High</td><td>I – I – IV – V</td><td class="chord">B – B – E – F♯</td></tr>
+            <tr><td>A Message to You Rudy</td><td>I – I – IV – V</td><td class="chord">C – C – F – G</td></tr>
+            <tr><td>Dominant chain</td><td>VI7 – ii7 – V7 – Imaj7</td><td class="chord">D7 – Gm7 – C7 – Fmaj7</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Guide tones for the dominant chain</h2>
+      <div class="card-sub">Play just the 3rd and 7th of each chord in the right hand, with roots in the left. Each line moves by a half step or stays put, which is why the chain sounds so smooth.</div>
+      <div class="table-wrap"><table>
+        <thead><tr><th></th><th class="chord">D7</th><th class="chord">Gm7</th><th class="chord">C7</th><th class="chord">Fmaj7</th></tr></thead>
+        <tbody>
+          <tr><td>Upper line</td><td>F♯ <span class="muted">(3rd)</span></td><td>F <span class="muted">(7th)</span></td><td>E <span class="muted">(3rd)</span></td><td>E <span class="muted">(7th)</span></td></tr>
+          <tr><td>Lower line</td><td>C <span class="muted">(7th)</span></td><td>B♭ <span class="muted">(3rd)</span></td><td>B♭ <span class="muted">(7th)</span></td><td>A <span class="muted">(3rd)</span></td></tr>
+          <tr><td>Left hand</td><td>D</td><td>G</td><td>C</td><td>F</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </main>
+
+  <!-- ================= Takeaways ================= -->
+  <main id="takeaways" hidden>
+    <header>
+      <h1>Takeaways from Manu</h1>
+      <div class="sub">What each lesson taught, in Manu’s words where possible, and what it means at the keys</div>
+    </header>
+
+    <div class="card">
+      <h2>Habits Manu keeps coming back to</h2>
+      <div class="card-sub">These run through every lesson, so they belong in every practice session.</div>
+      <div class="grid3" style="gap:14px">
+        <div class="habit"><span class="n">1</span><div><b>Small chunks, many ways</b><p>Take one phrase and find several ways to play it before moving on. It makes later phrases and other songs easier.</p></div></div>
+        <div class="habit"><span class="n">2</span><div><b>New keys</b><p>Play what you know in new keys, linking the feel of the movement to the sound of it.</p></div></div>
+        <div class="habit"><span class="n">3</span><div><b>Light pedal dip</b><p>A light dip on the pedal at the end of each chord so changes stay clean.</p></div></div>
+        <div class="habit"><span class="n">4</span><div><b>Groove from the left hand</b><p>Walking octaves and “replays” in the left hand rather than only playing on the chord change.</p></div></div>
+        <div class="habit"><span class="n">5</span><div><b>Hum or sing along</b><p>Humming while you try different chord placements finds the phrasing that works.</p></div></div>
+        <div class="habit"><span class="n">6</span><div><b>Write it up another way</b><p>Any write-up in a different form can reveal another angle on the same idea.</p></div></div>
+        <div class="habit"><span class="n">7</span><div><b>Rule of halves</b><p>Half practice, half play, and half of the play is tinkering (lesson 20).</p></div></div>
+        <div class="habit"><span class="n">8</span><div><b>Don’t look</b><p>Play without looking at the keyboard, so you hear the shape (lesson 20).</p></div></div>
+        <div class="habit"><span class="n">9</span><div><b>The memory muscle</b><p>Know the numbers behind every move, not just the finger pattern (lesson 21).</p></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lesson-head"><span class="chip accent">Lesson 23 · latest</span><h2 style="margin:0">Comparing chord progressions</h2> <a href="#l23">Full notes →</a></div>
+      <div class="card-sub">Repertoire: Thinking Out Loud, Let’s Get It On, The Tide Is High, A Message to You Rudy, Ain’t No Sunshine, What Was I Made For</div>
+
+      <div class="take">
+        <div class="what">Same bassline, different chord</div>
+        <div class="why">Thinking Out Loud (D) and Let’s Get It On (E♭) both walk the bass <b>1–3–4–5</b>. In Thinking Out Loud the 3 is <b>the 3rd of chord I</b> (I<sub>b</sub>, D/F♯: “b” means the 3rd is in the bass). In Let’s Get It On it’s <b>the root of chord iii</b> (Gm). Same bass, different colour.
+          <div class="muted" style="margin-top:4px">At the keys: for I<sub>b</sub> the right hand stays still while the bass moves; for iii one right-hand finger drops a half step (the root falls to note 7).</div></div>
+      </div>
+      <div class="take">
+        <div class="what">iii is a cousin of V</div>
+        <div class="why"><div class="quote">“Chord iii and chord V are in some ways very similar. They both pose a question… they both contain note 7 of the key. They have a very different colour.”</div>
+          Chords a third apart share notes like this. So <b>I–iii–vi–IV</b> is a close relative of <b>I–V–vi–IV</b>, and Manu suggests adding it into rotation: try both in any key and compare, or swap one for the other.</div>
+      </div>
+      <div class="take">
+        <div class="what">Spot third-apart moves in songs</div>
+        <div class="why"><b>Ain’t No Sunshine:</b> iii – V – vi, staying on vi. <b>What Was I Made For:</b> I – iii – IVmaj7; the end of a section sometimes goes vi – iii – IV, and the pre-chorus is ii – ii – V – V, set up by a iii chord in the last bar of the phrase before.</div>
+      </div>
+      <div class="take">
+        <div class="what">“5 of” dominant chains</div>
+        <div class="why"><span class="chord">D7 → Gm7 → C7 → Fmaj7</span>: each chord is the “5 of” the next, except that F isn’t 5 of D, so it isn’t a complete circle. Look out for any progression where a chord’s root sits a 5th above the root of the next chord.
+          <div class="muted" style="margin-top:4px">Songs to explore: Randy Newman (You’ve Got a Friend in Me, If I Didn’t Have You), I Wish I Knew How It Would Feel to Be Free, Nobody Knows You When You’re Down and Out.</div></div>
+      </div>
+      <div class="take">
+        <div class="what">Same four chords, different songs</div>
+        <div class="why">The Tide Is High (B major) and A Message to You Rudy (C) are both I – I – IV – V: the pattern carries between keys and styles.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="lesson-head"><span class="chip">Lesson 22</span><h2 style="margin:0">Pattern spotting, and arranging Let It Be</h2> <a href="#l22">Full notes →</a></div>
+      <div class="card-sub">From Manu’s written notes and the summary video</div>
+
+      <div class="take">
+        <div class="what">Your own way of seeing crossovers</div>
+        <div class="why">Manu: “Great job forming your own form for recognising crossovers.” It helps with transposing to whatever key suits the moment, taking ideas from any song, hearing inspiration, and training relative pitch: recognising chords or intervals by number just by hearing them.</div>
+      </div>
+      <div class="take">
+        <div class="what">Next steps Manu set</div>
+        <div class="why">Write it up in a different form for a new angle. Focus on playing, especially in new keys, linking the sensation of the movement to its sound. Use the crossovers as shorthand for which shapes to combine so chords voice-lead well.</div>
+      </div>
+      <div class="take">
+        <div class="what">Three ingredients</div>
+        <div class="why"><b>Melody, harmony, bassline.</b> The chord supports the melody, marks the chord change, and helps the groove. The bassline can keep the groove, spell the changes, or both. Arranging is mostly capturing a piece’s general patterns and structures on your instrument.</div>
+      </div>
+      <div class="take">
+        <div class="what">Arranging specifics</div>
+        <div class="why">You want groove, and the left hand is often where it starts. Harmony can sometimes just be <b>implied</b>, and doesn’t need to be there all the time. The melody can be an <b>interpretation</b>: change the rhythm slightly, decorate it or simplify it.</div>
+      </div>
+      <div class="take">
+        <div class="what">Performance is the next step</div>
+        <div class="why"><div class="quote">“The biggest opportunity for growth here is that the performance application of it with nuance and expression is now the challenge.”</div>
+          Combine the three elements in pairs: melody with occasional right-hand chord support; melody with left-hand walking octaves; or chord shapes that support the melody with walking octaves.</div>
+      </div>
+      <div class="take">
+        <div class="what">From the summary video</div>
+        <div class="why">Adjust chord shapes to meet the melody. Add left-hand replays or lean on moments in the melody rather than only playing chords when they change. Light pedal dip at the end of each chord. Shape note length and volume. The rhythm of the melody and where the chords land are open to experiment; the uncertainty is a creative space. Enjoy tinkering with one part rather than feeling pressure to master the whole arrangement.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>The medley you’re building</h2>
+      <div class="card-sub" style="margin:0">The running order, links, score and your progress now live on the <a href="#medley">Medley</a> tab. Following Manu’s small-chunks rule, learn one link a week: two bars of one song into two bars of the next.</div>
+    </div>
+
+    <p class="note">Sources: Manu’s lesson notes and video summary as you shared them in your Gemini conversation (published 14 Dec 2026). Gemini’s explanations and plans were checked rather than copied. Its Ain’t No Sunshine chords (Am–Em–Gm–Am) were wrong, and this page uses Am–Em–G–Am, matching Manu’s iii–V–vi. Lessons 20 and 21 are on their own tabs under <a href="#lessons">Lessons</a>.</p>
+  </main>
+
+
+  <!-- ================= Medley ================= -->
+  <main id="medley" hidden>
+    <header>
+      <h1>Piano intros <span style="color:#ffd23f">medley</span></h1>
+      <div class="sub" id="md-sub">Eleven intros, nine links, one take · progress is saved on your Mac, so your phone, iPad and Mac all show the same</div>
+    </header>
+    <section class="md-stats" id="md-stats"></section>
+
+    <div class="card">
+      <h2>The run, second by second</h2>
+      <div class="card-sub" style="margin:0 0 6px">Block width is playing time with repeats, height is tempo · yellow = links · hover a block for its chords</div>
+      <div class="md-legend"><span><i style="background:#ff6a1a"></i>72–76 bpm, slow ballads</span><span><i style="background:#4fd8ff"></i>80–95 bpm, mid-tempo</span><span><i style="background:#b99bff"></i>118 bpm, the finale</span><span><i style="background:#ffd23f"></i>Links</span><span style="color:#7c89a8">Thin strip under each block = your status</span></div>
+      <div class="md-time" id="md-time"></div>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>Where you are</h2>
+        <div class="card-sub" style="margin:0 0 8px">Set a status on each song and link below as you learn it</div>
+        <div class="md-ring" id="md-ring"></div>
+      </div>
+      <div class="card md-log">
+        <h2>Progress log</h2>
+        <div class="card-sub" style="margin:0">What you worked on, what clicked, what to fix next</div>
+        <form id="md-log-form"><input type="date" id="md-log-date" required aria-label="Date"><textarea id="md-log-text" placeholder="e.g. Link 4 smooth at 72, Let It Be RH still stiff" required aria-label="Entry"></textarea><button type="submit">Add</button></form>
+        <ul id="md-log-list"></ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Running order</h2>
+      <div class="card-sub" style="margin:0 0 12px">Chords and tempos from your score. The famous tunes and riffs aren’t written out in it, so play those from your own sheets.</div>
+      <div class="md-list" id="md-list"></div>
+      <p class="md-sync" id="md-sync"></p>
+    </div>
+
+    <div class="grid2">
+      <div class="card">
+        <h2>The score</h2>
+        <div class="card-sub" style="margin:0 0 10px">Three pages for both hands: all ten intros with their repeats, every link written out in yellow, chord names, key changes, tempos and dynamics</div>
+        <div class="md-files"><a href="piano/score.pdf" target="_blank" rel="noopener"><b>PDF</b> Print or read</a><a href="piano/score.midi"><b>MIDI</b> Hear the harmony and links</a></div>
+        <p class="muted" style="margin:10px 0 0">The MusicXML version (for MuseScore, Sibelius or Dorico, where you can add the riffs) wasn’t in your Downloads folder. In the MIDI the tempo jumps at each new song instead of speeding up gradually.</p>
+      </div>
+      <div class="card">
+        <h2>Before you rely on it</h2>
+        <ul class="tight">
+          <li>The accompaniment patterns, dynamics and some bar lengths were chosen for the arrangement, not taken from the records. The timing is checked; it hasn’t been heard played.</li>
+          <li><b>Unfaithful</b> keeps Fm/C as the second chord, which your Grade 3 sheet may show differently.</li>
+          <li>In songs 8 to 10 the left hand goes quite low. Move it up an octave if it sounds muddy on the Nord.</li>
+          <li>If a part feels too easy or too hard, ask for that song’s accompaniment to be rewritten.</li>
+        </ul>
+      </div>
+    </div>
+  </main>
+  <!-- ================= Listening quiz ================= -->
+  <main id="listening" hidden>
+    <header>
+      <h1>Listening quiz</h1>
+      <div class="sub">20 songs to train your ear on what Manu is teaching: the pop progression, iii as V’s cousin, the 1–3–4–5 bassline and “5 of” chains</div>
+    </header>
+
+    <div class="card">
+      <div class="qz-top">
+        <span class="qz-score" id="qz-score"></span>
+        <span class="progress" id="qz-progress"></span>
+        <button class="reset" id="qz-reset" type="button" style="margin-left:auto">Clear my answers</button>
+      </div>
+      <p class="muted" style="margin:8px 0 0">For each song: play it, listen to the part named, then tick an answer. Try to hear it before you look at the chords, and play along at the piano in the song’s key. Your answers are saved in this browser.</p>
+      <div class="qz-jump" id="qz-jump"></div>
+    </div>
+
+    <div id="qz-list"></div>
+
+    <p class="note">Keys are those of the original recordings named, so they may differ from a chart in another key. Count chord numbers in the song’s major key, as Manu does (Ain’t No Sunshine is counted in C, like in your lesson). The “Listen” links search YouTube or Spotify.</p>
+  </main>
+</div>
+
+<script>
+  // ---------- the week: one focus key and song per day, same five blocks
+  const DAYS = [
+    { d: "Monday", key: "C", theme: "Key of C · What Was I Made For", tasks: [
+      ["Crossovers", "All four moves in C, eyes closed, humming the moving voice"],
+      ["Swap", "C–G–Am–F, then C–Em–Am–F. Say which one asks the question more softly"],
+      ["Bassline", "C–E–F–G under C, C/E, F, G, then under C, Em, F, G"],
+      ["Chain", "D7–Gm7–C7–Fmaj7 guide tones only (3rds and 7ths), LH roots"],
+      ["Song", "What Was I Made For: loop C–Em–Fmaj7 with E kept on top of each chord"],
+    ]},
+    { d: "Tuesday", key: "G", theme: "Key of G · Ain’t No Sunshine", tasks: [
+      ["Crossovers", "All four moves in G, eyes closed"],
+      ["Swap", "G–D–Em–C vs G–Bm–Em–C"],
+      ["Bassline", "G–B–C–D: G/B (I<sub>b</sub>) vs Bm (iii)"],
+      ["Chain", "Full chords, slowly, light pedal dip on each change"],
+      ["Song", "Ain’t No Sunshine (Am–Em–G–Am): stay on Am, try 2 left-hand grooves"],
+    ]},
+    { d: "Wednesday", key: "D", theme: "Key of D · Thinking Out Loud", tasks: [
+      ["Crossovers", "All four moves in D (F♯ and C♯ under your fingers)"],
+      ["Swap", "D–A–Bm–G vs D–F♯m–Bm–G"],
+      ["Bassline", "Thinking Out Loud: D–D/F♯–G–A, right hand stays still while the bass climbs"],
+      ["Chain", "Stop before each chord and sing the root it pulls to (“5 of”)"],
+      ["Song", "Thinking Out Loud: first phrase 3 ways (sparse, walking octaves, LH replays)"],
+    ]},
+    { d: "Thursday", key: "E♭", theme: "Key of E♭ · Let’s Get It On", tasks: [
+      ["Crossovers", "All four moves in E♭"],
+      ["Swap", "E♭–B♭–Cm–A♭ vs E♭–Gm–Cm–A♭"],
+      ["Bassline", "Let’s Get It On: E♭–Gm–A♭–B♭, then swap Gm for E♭/G and compare"],
+      ["Chain", "Full chords with LH roots on beats 1 and 3, chords on 2 and 4"],
+      ["Song", "Let’s Get It On: one phrase, play with note length and volume"],
+    ]},
+    { d: "Friday", key: "F", theme: "Key of F · “5 of” songs", tasks: [
+      ["Crossovers", "All four moves in F"],
+      ["Swap", "F–C–Dm–B♭ vs F–Am–Dm–B♭"],
+      ["Bassline", "F–A–B♭–C both ways: F/A vs Am"],
+      ["Chain", "Loop the chain for 2 minutes without stopping, bouncy stride left hand"],
+      ["Song", "You’ve Got a Friend in Me or Nobody Knows You: find the “5 of” chain by ear"],
+    ]},
+    { d: "Saturday", key: "Your pick", theme: "Ear day · groove and a new key", tasks: [
+      ["Crossovers", "Pick a key you haven’t used this week (B♭, A or B)"],
+      ["Ear check", "Play I, then I<sub>b</sub>, iii or V at random. Name the number by its colour"],
+      ["Groove", "The Tide Is High (B–B–E–F♯) or Rudy (C–C–F–G): crisp octaves, offbeat stabs"],
+      ["Spot it", "Listen to one song you love and spot a third-apart swap or a “5 of” move"],
+      ["Medley", "One transition pair: 2 bars of song A into 2 bars of song B"],
+    ]},
+    { d: "Sunday", key: "Free", theme: "Lesson run-through · or rest", tasks: [
+      ["Show", "1–3–4–5 bassline both ways in D and E♭"],
+      ["Show", "I–iii–vi–IV in a new key, next to I–V–vi–IV"],
+      ["Show", "The dominant chain, smooth, clean pedal dips"],
+      ["Record", "60 seconds of your favourite phrase. Listen back for pedal and balance"],
+      ["Notes", "Jot 2–3 things that felt natural or awkward, to share with Manu"],
+    ]},
+  ];
+  const STORE = "piano-routine-ticks";
+  const load = () => { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch { return {}; } };
+  const save = (o) => { try { localStorage.setItem(STORE, JSON.stringify(o)); } catch {} };
+  const todayIdx = (new Date().getDay() + 6) % 7; // Monday = 0
+
+  function renderRoutine() {
+    const ticks = load();
+    const host = document.getElementById("rt-days");
+    host.innerHTML = DAYS.map((day, i) => `
+      <section class="day${i === todayIdx ? " today" : ""}">
+        <div class="day-head">
+          <span class="dname">${day.d}</span>
+          <span class="dtheme">${day.theme}</span>
+          ${i === todayIdx ? '<span class="chip accent">Today</span>' : ""}
+          <span class="progress" data-count="${i}"></span>
+        </div>
+        <div class="day-body">
+          ${day.tasks.map(([k, t], j) => {
+            const id = `t-${i}-${j}`, on = !!ticks[id];
+            return `<div class="task${on ? " is-done" : ""}"><input type="checkbox" id="${id}"${on ? " checked" : ""}><label for="${id}"><span class="k">${k}</span>${t}</label></div>`;
+          }).join("")}
+        </div>
+      </section>`).join("");
+    host.querySelectorAll("input").forEach((box) => box.addEventListener("change", () => {
+      const t = load(); if (box.checked) t[box.id] = 1; else delete t[box.id];
+      save(t); box.closest(".task").classList.toggle("is-done", box.checked); counts();
+    }));
+    counts();
+  }
+  function counts() {
+    const t = load(); let total = 0, done = 0;
+    DAYS.forEach((day, i) => {
+      const n = day.tasks.filter((_, j) => t[`t-${i}-${j}`]).length;
+      total += day.tasks.length; done += n;
+      const el = document.querySelector(`[data-count="${i}"]`);
+      if (el) el.textContent = n ? `${n} of ${day.tasks.length} done` : "";
+    });
+    document.getElementById("rt-progress").textContent = `${done} of ${total} done this week`;
+  }
+  document.getElementById("rt-reset").addEventListener("click", () => { save({}); renderRoutine(); });
+
+  function renderOverview() {
+    const day = DAYS[todayIdx];
+    document.getElementById("ov-day").textContent = `${day.d}: ${day.theme.split(" · ")[1] ?? day.theme}`;
+    document.getElementById("ov-theme").textContent = day.theme.split(" · ")[0] + " · about 30 minutes";
+    document.getElementById("ov-tasks").innerHTML = day.tasks.map(([k, t]) => `<li><b>${k}:</b> ${t}</li>`).join("");
+  }
+
+  // ---------- listening quiz: 20 songs, one multiple-choice question each
+  // a = index of the right option; hideKey = the key is the answer, so show it only after answering
+  const QUIZ = [
+    { id: "pop", title: "The pop progression family", blurb: "I–V–vi–IV and its close relatives. Hear the same four chords move between songs and keys.", qs: [
+      { song: "Let It Be", artist: "The Beatles", key: "C major", listen: "The verse: “When I find myself in times of trouble…”",
+        ask: "The verse loops C–G–Am–F. Which numbers are those?",
+        opts: ["I–vi–IV–V", "I–V–vi–IV", "I–iii–vi–IV", "vi–IV–I–V"], a: 1,
+        why: "C is I, G is V, Am is vi and F is IV: the pop progression, and the song from your arranging lesson. Play it with your left hand walking octaves and a light pedal dip on each change." },
+      { song: "No Woman, No Cry", artist: "Bob Marley & The Wailers (Live!, 1975)", key: "C major", listen: "Any part: the loop barely changes",
+        ask: "This loops C–G–Am–F almost all the way through. Which other song in this quiz uses the same four chords in the same key?",
+        opts: ["Someone Like You", "Zombie", "Let It Be", "Stand By Me"], a: 2,
+        why: "Same chords, same key as Let It Be, with a reggae groove. Proof that the groove and the left hand, not the chords, give a song its character, as Manu says." },
+      { song: "Someone Like You", artist: "Adele", key: "A major", hideKey: true, listen: "The chorus: “Never mind, I’ll find someone like you”",
+        ask: "The chorus loops A–E–F♯m–D. What key is it in?",
+        opts: ["F♯ minor", "E major", "D major", "A major"], a: 3,
+        why: "A is home (I), E is V, F♯m is vi and D is IV. It’s the pop progression again. The minor chord is vi, not home: the same job Am does in Let It Be. Try it in A and notice the C♯, F♯ and G♯ under your fingers." },
+      { song: "Zombie", artist: "The Cranberries", key: "G major (sounds E minor)", hideKey: true, listen: "The intro and chorus guitar loop",
+        ask: "The loop is Em–C–G–D. Counting in G major, which number does it start on?",
+        opts: ["vi", "I", "iii", "ii"], a: 0,
+        why: "Em is vi in G, so it’s vi–IV–I–V: the pop progression’s four chords started from vi. Starting and living on vi gives the darker feel, just like Ain’t No Sunshine." },
+      { song: "The Scientist", artist: "Coldplay", key: "F major", listen: "The opening piano: “Come up to meet you…”",
+        ask: "The piano opens Dm–B♭–F. Which numbers?",
+        opts: ["ii–V–I", "iii–vi–IV", "vi–IV–I", "I–IV–V"], a: 2,
+        why: "Dm is vi, B♭ is IV and F is I. It begins on vi and settles on F. It’s song 9 in your medley, so this is worth playing along to in F." },
+      { song: "Stand By Me", artist: "Ben E. King", key: "A major", listen: "The bass riff and verse",
+        ask: "The loop is A–F♯m–D–E. How does it differ from the pop progression?",
+        opts: ["It swaps vi for iii", "Same family, different order: I–vi–IV–V", "It’s only I–IV–V", "It starts on vi"], a: 1,
+        why: "I–vi–IV–V, the 1950s cousin of I–V–vi–IV. V comes last, so each loop ends on the “question” that pulls back home. Same chords, new order, new feel." },
+      { song: "Just the Way You Are", artist: "Bruno Mars", key: "F major", listen: "The verse: “Oh, her eyes, her eyes…”",
+        ask: "The verse moves F → Dm. With F played as F–A–C, which crossover gets you to Dm?",
+        opts: ["Keep the bottom note, the top two step up", "Keep the top note, the bottom two step up", "Keep two notes, the top note steps up one", "No shared notes: slide the whole hand"], a: 2,
+        why: "I → vi: keep F and A, and move C up to D, giving D–F–A. It’s the first crossover on your cheat sheet. The verse is F–Dm–B♭–F, so the next move (Dm → B♭) is another keep-two-notes crossover." },
+    ]},
+    { id: "iii", title: "iii, the cousin of V", blurb: "Manu: iii and V both “pose a question” and both hold note 7 of the key, with a very different colour.", qs: [
+      { song: "Don’t Stop Believin’", artist: "Journey", key: "E major", listen: "The opening piano and first verse: “Just a small-town girl…”",
+        ask: "The first line is E–B–C♯m–A and the second is E–B–G♯m–A. What changes?",
+        opts: ["V becomes iii", "vi becomes iii", "IV becomes ii", "I becomes vi"], a: 1,
+        why: "C♯m (vi) becomes G♯m (iii): I–V–vi–IV, then I–V–iii–IV. G♯m shares two notes with E (G♯ and B) and two with B (B and D♯), which is why it slots in so smoothly. It’s the last song in your medley." },
+      { song: "Can’t Help Falling in Love", artist: "Elvis Presley", key: "D major", listen: "The opening: “Wise men say…”",
+        ask: "The opening goes D–F♯m–Bm. What’s the second chord?",
+        opts: ["V", "ii", "iii", "IV"], a: 2,
+        why: "F♯m is iii, then Bm is vi: I–iii–vi, the start of Manu’s I–iii–vi–IV. Try playing A (V) in its place and hear how much more gently the iii asks the question." },
+      { song: "Canon in D", artist: "Johann Pachelbel", key: "D major", listen: "The repeating bassline: D–A–B–F♯–G–D–G–A",
+        ask: "The chords run D–A–Bm–F♯m–G–D–G–A. Which chord comes straight after vi (Bm)?",
+        opts: ["IV", "V", "ii", "iii"], a: 3,
+        why: "I–V–vi–iii–IV–I–IV–V. The cousins V and iii sit in matching spots, a step after I and a step after vi, so you can hear the two colours one after the other." },
+      { song: "Ain’t No Sunshine", artist: "Bill Withers", key: "A minor (C major’s chords)", listen: "The verse: “Ain’t no sunshine when she’s gone…”",
+        ask: "It goes Am–Em–G–Am. Counting from C, as in your lesson, what number is Em?",
+        opts: ["ii", "iii", "V", "vi"], a: 1,
+        why: "Em is iii and G is V, so it’s vi–iii–V–vi: Manu’s “iii – V – vi, staying on vi”. Both cousins appear back to back here." },
+      { song: "Hallelujah", artist: "Leonard Cohen", key: "C major", listen: "“It goes like this, the fourth, the fifth, the minor fall, the major lift”",
+        ask: "The lyric names its own chords: C–F–G–Am–F. Where does “the minor fall” land?",
+        opts: ["ii (Dm)", "iii (Em)", "vi (Am)", "IV (F)"], a: 2,
+        why: "“The fourth” is F (IV), “the fifth” is G (V), “the minor fall” is Am (vi) and “the major lift” is F (IV). A song that literally sings its chord numbers." },
+    ]},
+    { id: "bass", title: "The 1–3–4–5 bassline", blurb: "The same bass walk with two readings of the 3: the 3rd of chord I (I<sub>b</sub>) or the root of chord iii.", qs: [
+      { song: "Thinking Out Loud", artist: "Ed Sheeran", key: "D major", listen: "The verse: the bass climbs under “When your legs don’t work like they used to before…”",
+        ask: "The bass walks D–F♯–G–A. When the bass is on F♯, what is the chord?",
+        opts: ["iii (F♯m)", "I<sub>b</sub> (D/F♯)", "V (A)", "vi (Bm)"], a: 1,
+        why: "D/F♯: chord I with its 3rd in the bass. Your right hand stays on D while only the bass moves. It sounds bright and settled. Compare it with the next song." },
+      { song: "Let’s Get It On", artist: "Marvin Gaye", key: "E♭ major", listen: "The intro guitar and verse",
+        ask: "The bass walks E♭–G–A♭–B♭. When the bass is on G, what is the chord?",
+        opts: ["I<sub>b</sub> (E♭/G)", "V (B♭)", "iii (Gm)", "ii (Fm)"], a: 2,
+        why: "Gm, chord iii, with its own root in the bass. In the right hand, E♭ drops a half step to D (note 7), the “question” note iii shares with V. Same bass as Thinking Out Loud, darker colour." },
+    ]},
+    { id: "five", title: "V and “5 of” chains", blurb: "V poses the question and I answers. A “5 of” borrows that pull for other chords, and a chain links several in a row.", qs: [
+      { song: "Twist and Shout", artist: "The Beatles", key: "D major", listen: "The rising “Ahh… ahh… ahh…” build before the last verse",
+        ask: "The famous build holds one chord before the song crashes back home. Which?",
+        opts: ["IV (G)", "vi (Bm)", "I (D)", "V (A7)"], a: 3,
+        why: "A7 is V. Holding it stretches out the question, so the return to D (I) lands with a bang. The rest of the song is just I–IV–V: D–G–A." },
+      { song: "Hey Jude", artist: "The Beatles", key: "F major", listen: "The verse, just before “Remember to let her into your heart”",
+        ask: "F turns into F7, then the next chord is B♭. Why does F7 pull to B♭?",
+        opts: ["F7 is the “5 of” B♭", "F7 is iii of B♭", "B♭ is V of F", "It’s a crossover with no harmonic pull"], a: 0,
+        why: "B♭ is IV in F. Adding the 7th turns F into B♭’s own V, a “5 of” borrowed for one beat. It was the opening song in your first medley sketch." },
+      { song: "Sweet Georgia Brown", artist: "Brother Bones (the Harlem Globetrotters theme)", key: "varies by version", listen: "The whole tune: each chord lasts several bars",
+        ask: "Each long chord is the “5 of” the next. Which pattern is it?",
+        opts: ["I–IV–V–I", "VI7–II7–V7–I", "I–V–vi–IV", "ii–V–I–vi"], a: 1,
+        why: "It’s your D7–Gm7–C7–F chain, except the 2 chord is a dominant 7th too, so every chord is a “5 of” the next. In F it would be D7–G7–C7–F." },
+      { song: "Five Foot Two, Eyes of Blue", artist: "any version (1925 standard)", key: "C major in most charts", listen: "The whole chorus",
+        ask: "It runs C–E7–A7–D7–G7–C. How many “5 of” moves are there in a row before it gets home?",
+        opts: ["1", "2", "4", "5"], a: 2,
+        why: "E7→A7, A7→D7, D7→G7 and G7→C: four links, each root a 5th above the next. (C→E7 isn’t one.) It’s a longer version of your D7–Gm7–C7–Fmaj7 chain." },
+      { song: "Nobody Knows You When You’re Down and Out", artist: "Eric Clapton (Unplugged)", key: "C major", listen: "The end of each verse, heading back to the start",
+        ask: "The turnaround goes A7–D7–G7–C. What links the chords?",
+        opts: ["Each root is a 5th above the next", "Each root is a 3rd apart", "They’re all plain chords from the key of C", "It’s I–V–vi–IV in a new order"], a: 0,
+        why: "In C, A and D would normally be minor (Am, Dm). Making them dominant 7ths turns each into the “5 of” the next. Manu suggested this song for spotting exactly this." },
+      { song: "Don’t Know Why", artist: "Norah Jones", key: "B♭ major", listen: "The verse: listen for the D7 that leads into Gm7",
+        ask: "D7 resolves to Gm7. What is D7 to Gm?",
+        opts: ["Its iii", "Its IV", "Its V: the “5 of” Gm", "No relation, just a colour chord"], a: 2,
+        why: "D is a 5th above G, so D7 is the “5 of” Gm (vi in B♭). D7–Gm7–C7 are the first three chords of the very chain you’re practising." },
+    ]},
+  ];
+  const QSTORE = "piano-quiz-answers";
+  const qLoad = () => { try { return JSON.parse(localStorage.getItem(QSTORE)) || {}; } catch { return {}; } };
+  const qSave = (o) => { try { localStorage.setItem(QSTORE, JSON.stringify(o)); } catch {} };
+  const ALL_QS = QUIZ.flatMap((s) => s.qs.map((q) => ({ ...q, sec: s.id })));
+  ALL_QS.forEach((q, i) => { q.n = i + 1; q.qid = `q${i + 1}`; });
+  const search = (q) => encodeURIComponent(`${q.song} ${q.artist.replace(/\s*\(.*\)/, "")}`);
+
+  function renderQuiz() {
+    const answers = qLoad();
+    document.getElementById("qz-jump").innerHTML = QUIZ.map((s) => `<a class="chip" href="#listening" data-jump="qs-${s.id}">${s.title} · ${s.qs.length}</a>`).join("");
+    document.getElementById("qz-list").innerHTML = QUIZ.map((s) => `
+      <div class="qz-sec" id="qs-${s.id}"><h2>${s.title}</h2><p>${s.blurb}</p></div>
+      ${ALL_QS.filter((q) => q.sec === s.id).map((q) => {
+        const pick = answers[q.qid], done = pick != null;
+        const state = !done ? "" : pick === q.a ? " right" : " wrong";
+        const key = q.hideKey && !done ? "key: answer to reveal" : q.key;
+        return `<div class="card q${state}" id="${q.qid}">
+          <span class="num">${q.n}</span>
+          <div>
+            <div class="q-head"><h3>${q.song}</h3><span class="q-meta">${q.artist} · ${key}</span>
+              <span class="q-links"><a href="https://www.youtube.com/results?search_query=${search(q)}" target="_blank" rel="noopener">Listen on YouTube ↗</a><a href="https://open.spotify.com/search/${search(q)}" target="_blank" rel="noopener">Spotify ↗</a></span></div>
+            <div class="q-listen">Listen for: ${q.listen}</div>
+            <p class="q-ask">${q.ask}</p>
+            <div class="opts" role="group" aria-label="Answers for question ${q.n}">
+              ${q.opts.map((o, j) => {
+                let cls = "", box = "", tag = "";
+                if (done) {
+                  if (j === q.a) { cls = " is-right"; box = "✓"; tag = pick === j ? "Your answer · right" : "Right answer"; }
+                  else if (j === pick) { cls = " is-wrong"; box = "✗"; tag = "Your answer"; }
+                  else cls = " is-dim";
+                }
+                return `<button type="button" class="opt${cls}" data-q="${q.qid}" data-i="${j}"${done ? " disabled" : ""}><span class="box" aria-hidden="true">${box}</span><span>${o}</span>${tag ? `<span class="tag">${tag}</span>` : ""}</button>`;
+              }).join("")}
+            </div>
+            ${done ? `<div class="explain"><b class="v">${pick === q.a ? "Right." : "Not quite."}</b> ${q.why}</div>` : ""}
+          </div>
+        </div>`;
+      }).join("")}`).join("");
+    const n = ALL_QS.filter((q) => answers[q.qid] != null).length, right = ALL_QS.filter((q) => answers[q.qid] === q.a).length;
+    document.getElementById("qz-score").innerHTML = n ? `<b>${right} right</b> out of ${n} answered` : "<b>20 songs</b>, nothing answered yet";
+    document.getElementById("qz-progress").textContent = n < ALL_QS.length ? `${ALL_QS.length - n} to go` : "All done";
+  }
+  document.getElementById("qz-list").addEventListener("click", (e) => {
+    const b = e.target.closest("button.opt");
+    if (!b || b.disabled) return;
+    const a = qLoad(); a[b.dataset.q] = +b.dataset.i; qSave(a);
+    const y = scrollY; renderQuiz(); scrollTo(0, y);
+  });
+  document.getElementById("qz-jump").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-jump]"); if (!c) return;
+    e.preventDefault(); document.getElementById(c.dataset.jump).scrollIntoView({ behavior: "smooth" });
+  });
+  document.getElementById("qz-reset").addEventListener("click", () => { qSave({}); renderQuiz(); });
+
+  // ---------- medley: running order from Piano_Intros_Medley_Score.pdf (edit here as it changes)
+  // bars = bars per pass, reps = passes; link bars follow each song.
+  // id is fixed per song (progress keys s{id}, links l{id}, NOTATION s{id-1}), so adding a song never moves anyone's progress
+  const MEDLEY = [
+    { id: 11, t: "The Great Gig in the Sky", by: "Pink Floyd", key: "F / D minor", first: "Bm", last: "C9", sharp: true, bpm: 60, bars: 8, reps: 1, dyn: "p", rep: "First 8 bars",
+      chords: ["Bm", "F", "B♭", "F/A", "Gm7", "C9", "Gm7", "C9"],
+      note: "With sustain pedal. Bar 1's Bm needs B♮ and F♯, and bar 2 keeps the B♮ under the F. Stop after bar 8 and go straight into Bohemian Rhapsody.",
+      link: { how: "Straight in, no link bars: after bar 8's C9, go to Bohemian Rhapsody's B♭ and pick up to 72.", chords: [], bars: 0, direct: true } },
+    { id: 1, t: "Bohemian Rhapsody", by: "Queen", key: "B♭ / G minor", first: "B♭", last: "Gm", bpm: 72, bars: 8, reps: 1, dyn: "p", rep: "From section A",
+      chords: ["B♭", "B♭", "Gm", "Gm", "Cm", "F7", "B♭", "Gm"],
+      link: { how: "The bass keeps walking down", chords: ["Cm", "B+", "E♭/B♭", "Adim", "A♭", "B♭m7/E♭"], bars: 4 } },
+    { id: 2, t: "Easy", by: "Commodores (Lionel Richie)", key: "A♭", first: "A♭", last: "B♭m7/E♭", bpm: 72, bars: 4, reps: 2, dyn: "mp", rep: "Play twice",
+      chords: ["A♭", "Cm7", "B♭m7", "B♭m7/E♭"],
+      link: { how: "Bass slips down to G", chords: ["A♭", "A♭maj7", "G7sus4", "G7"], bars: 2 } },
+    { id: 3, t: "Unfaithful", by: "Rihanna", key: "C minor", first: "Cm", last: "G7", bpm: 72, bars: 4, reps: 2, dyn: "p", rep: "Play twice",
+      chords: ["Cm", "Fm/C", "Cm", "Fm/C", "A♭", "Fm/A♭", "A♭maj7", "G7sus4", "G7"],
+      note: "Fm/C is kept as the second chord. Your Grade 3 sheet may show it differently.",
+      link: { how: "Let it ring: hold the G7", chords: ["G7"], bars: 1 } },
+    { id: 4, t: "Let It Be", by: "The Beatles", key: "C", first: "C", last: "C", bpm: 72, bars: 4, reps: 1, dyn: "mp", rep: "Once",
+      chords: ["C", "G", "Am", "Fmaj7", "F6", "C", "G", "F", "C/E", "Dm7", "C"],
+      link: { how: "B♭ over C turns C into C7, the “5 of” F", chords: ["B♭/C", "C7"], bars: 1 } },
+    { id: 5, t: "How Deep Is Your Love", by: "Bee Gees", key: "F", first: "F", last: "B♭/C", bpm: 76, bars: 4, reps: 2, dyn: "p", rep: "Play twice",
+      chords: ["F", "Fmaj7", "B♭maj7", "B♭/C"],
+      link: { how: "Right hand stays still, bass steps F → E", chords: ["F", "F/E"], bars: 2 } },
+    { id: 6, t: "The Scientist", by: "Coldplay", key: "F (starts on Dm7)", first: "Dm7", last: "Fsus2", bpm: 76, bars: 4, reps: 2, dyn: "p", rep: "Play twice",
+      chords: ["Dm7", "B♭", "F", "Fsus2"],
+      link: { how: "Up to 80: A7 is the “5 of” D", chords: ["B♭", "A7sus4", "A7"], bars: 2 } },
+    { id: 7, t: "Thinking Out Loud", by: "Ed Sheeran", key: "D", first: "D", last: "A", sharp: true, bpm: 80, bars: 4, reps: 2, dyn: "mp", rep: "Play twice",
+      chords: ["D", "D/F♯", "G", "A", "D", "D/F♯", "G", "A"],
+      link: { how: "Accelerate to 95, bass drops D → C", chords: ["D", "D/C"], bars: 2 } },
+    { id: 8, t: "Head Over Heels", by: "Tears for Fears", key: "G (C–D vamp)", first: "C", last: "D", sharp: true, bpm: 95, bars: 4, reps: 3, dyn: "mf", rep: "Play 3 times",
+      chords: ["C", "C", "D", "D"], note: "The left hand sits low here. Move it up an octave if it sounds muddy on the Nord.",
+      link: { how: "Crescendo and accelerate to 118", chords: ["C", "D"], bars: 2 } },
+    { id: 9, t: "Don’t Stop Believin’", by: "Journey", key: "E", first: "E", last: "A", sharp: true, bpm: 118, bars: 8, reps: 1, dyn: "f", rep: "Once",
+      chords: ["E", "B", "C♯m", "A", "E", "B", "G♯m", "A"], note: "Low left hand: up an octave if muddy.",
+      link: { how: "Same tempo: C♯7 is the “5 of” F♯m", chords: ["E", "C♯7/E♯"], bars: 2 } },
+    { id: 10, t: "The Final Countdown", by: "Europe", key: "F♯ minor", first: "F♯m", last: "F♯m", sharp: true, bpm: 118, bars: 4, reps: 2, tail: 4, dyn: "ff", rep: "Twice, then the ending",
+      chords: ["F♯m", "D", "Bm", "E", "C♯/E♯", "|", "F♯m", "E/G♯", "A", "D", "C♯", "F♯m"], note: "Low left hand: up an octave if muddy. Hold the last F♯m." },
+  ];
+  const STATUS = ["Not started", "Learning", "Getting there", "Solid"];
+  const STATUS_C = ["#7c89a8", "#ff6a1a", "#ffd23f", "#3ddc84"];
+  const tempoC = (b) => (b >= 110 ? "#b99bff" : b >= 80 ? "#4fd8ff" : "#ff6a1a");
+  const MKEY = "piano-medley-progress";
+  let md = (() => { try { return JSON.parse(localStorage.getItem(MKEY)) || { items: {}, log: [] }; } catch { return { items: {}, log: [] }; } })();
+  let mdSync = "", mdTimer = null;
+  // ---------- running order (draggable) and the links it implies
+  const SCORE_ORDER = MEDLEY.map((_, i) => i);
+  const SID = (i) => MEDLEY[i].id, IDX = new Map(MEDLEY.map((m, i) => [m.id, i]));
+  // the saved order is a list of song ids
+  const mdOrder = () => { const o = md.order; return Array.isArray(o) && o.length === MEDLEY.length && new Set(o).size === MEDLEY.length && o.every((v) => IDX.has(v)) ? o.map((v) => IDX.get(v)) : SCORE_ORDER; };
+  const isScoreOrder = () => mdOrder().every((v, i) => v === i);
+  const FL = ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"], SH = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+  const pc = (ch) => { const m = /^([A-G])([♭♯]?)/.exec(ch); const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]]; return (base + (m[2] === "♯" ? 1 : m[2] === "♭" ? -1 : 0) + 12) % 12; };
+  const isMinor = (ch) => /^[A-G][♭♯]?m(?!aj)/.test(ch);
+  // the link from song a into song b: the score's own link when they're neighbours in the score, otherwise a 2–5 into b's first chord
+  function linkFor(a, b) {
+    const A = MEDLEY[a], B = MEDLEY[b];
+    if (b === a + 1 && A.link) return { key: `l${A.id}`, ...A.link, from: A.bpm, to: B.bpm };
+    const N = B.sharp ? SH : FL, t = pc(B.first), minor = isMinor(B.first), tonic = N[t] + (minor ? "m" : "");
+    const five = N[(t + 7) % 12] + "7", two = N[(t + 2) % 12] + (minor ? "m7♭5" : "m7"), last = pc(A.last);
+    const tempo = B.bpm > A.bpm ? ` Accelerate to ${B.bpm}.` : B.bpm < A.bpm ? ` Ease back to ${B.bpm}.` : "";
+    let how, chords;
+    if (last === (t + 7) % 12) { how = `${A.last} is already the “5 of” ${tonic}: make it ${five} and lean in.`; chords = [five]; }
+    else if (last === (t + 2) % 12) { how = `${A.last} is already the 2: step to ${five}, the “5 of” ${tonic}.`; chords = [A.last, five]; }
+    else if (last === t) { how = `You're already on ${N[t]}: change the groove and go.`; chords = [A.last]; }
+    else { how = `2–5 into ${tonic}: ${two} is the 2, ${five} is the “5 of” ${tonic}.`; chords = [two, five]; }
+    return { key: `l${A.id}-${B.id}`, how: how + tempo, chords, bars: chords.length > 1 ? 2 : 1, from: A.bpm, to: B.bpm, generated: true };
+  }
+  const mdLinks = () => { const o = mdOrder(); return o.slice(0, -1).map((a, k) => linkFor(a, o[k + 1])); };
+  const mdItems = () => { const o = mdOrder(), L = mdLinks(); return o.flatMap((i, k) => [`s${SID(i)}`, ...(L[k] && L[k].bars ? [L[k].key] : [])]); };
+  const mdPct = () => { const ids = mdItems(); return Math.round((ids.reduce((a, id) => a + (md.items[id]?.status ?? 0), 0) / (ids.length * 3)) * 100); };
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  // the web copy (GitHub Pages) keeps ticks on each device, starting from the Mac's at upload time
+  const SAVED_ON = window.HQ_STATIC ? "Saved on this device" : "Saved on your Mac";
+  if (window.HQ_STATIC) { const sub = document.getElementById("md-sub"); if (sub) sub.textContent = "Eleven intros, nine links, one take · web copy: progress is saved on this device"; }
+  async function mdFetch() {
+    try {
+      const r = await fetch("/api/piano-progress"); if (!r.ok) throw 0;
+      const d = await r.json(); md = { items: d.items ?? {}, log: d.log ?? [], ...(d.order ? { order: d.order } : {}) };
+      localStorage.setItem(MKEY, JSON.stringify(md)); mdSync = d.updated ? `${SAVED_ON} · last change ${new Date(d.updated).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}` : SAVED_ON;
+    } catch { mdSync = "Couldn't reach your Mac, so changes are kept on this device for now"; }
+  }
+  function mdSave() {
+    localStorage.setItem(MKEY, JSON.stringify(md));
+    clearTimeout(mdTimer);
+    mdTimer = setTimeout(async () => {
+      try {
+        const r = await fetch("/api/piano-progress", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(md) });
+        if (!r.ok) throw 0;
+        mdSync = `${SAVED_ON} · ${new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+      } catch { mdSync = "Couldn't reach your Mac, so changes are kept on this device for now"; }
+      const el = document.getElementById("md-sync"); if (el) el.textContent = mdSync;
+    }, 400);
+  }
+  function segs() {
+    const out = []; let t = 0;
+    const o = mdOrder(), L = mdLinks();
+    o.forEach((i, k) => {
+      const m = MEDLEY[i], bars = m.bars * m.reps + (m.tail ?? 0), d = bars * 4 * 60 / m.bpm;
+      out.push({ kind: "song", i, k, m, t0: t, d, bpm: m.bpm, bars }); t += d;
+      const lk = L[k];
+      if (lk) { const bpm = (lk.from + lk.to) / 2, d2 = lk.bars * 4 * 60 / bpm; out.push({ kind: "link", i, k, m, lk, t0: t, d: d2, bpm, from: lk.from, to: lk.to }); t += d2; }
+    });
+    return { out, total: t };
+  }
+  const SCORE_S = 293 + 32; // the score's own timing with repeats (4:53), plus Great Gig's 8 bars at 60 in front
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+
+  function renderMedley() {
+    const { out, total } = segs();
+    const pct = mdPct(), solid = MEDLEY.filter((_, i) => (md.items[`s${SID(i)}`]?.status ?? 0) === 3).length;
+    const LINKS = mdLinks(), REAL = LINKS.filter((l) => l.bars), linksSolid = REAL.filter((l) => (md.items[l.key]?.status ?? 0) === 3).length, newLinks = LINKS.filter((l) => l.generated).length;
+    const bpms = MEDLEY.map((m) => m.bpm);
+    const runS = isScoreOrder() ? SCORE_S : total;
+    const stat = (k, v, small, s2, c) => `<div class="ph-stat" style="--c:${c}"><div class="k">${k}</div><div class="v">${v}${small ? `<small>${small}</small>` : ""}</div><div class="s">${s2}</div></div>`;
+    document.getElementById("md-stats").innerHTML = [
+      stat("Running time", mmss(runS), "", isScoreOrder() ? "with repeats, from the score" : "with repeats, in your order", "#ff6a1a"),
+      stat("Songs", MEDLEY.length, "", `${solid} solid`, "#3ddc84"),
+      stat("Links", REAL.length, "", `${linksSolid} solid${newLinks ? ` · ${newLinks} new` : ""}${LINKS.length > REAL.length ? ` · ${LINKS.length - REAL.length} straight in` : ""}`, "#ffd23f"),
+      stat("Tempo", `${Math.min(...bpms)}→${Math.max(...bpms)}`, "bpm", "slow ballads to the finale", "#4fd8ff"),
+      stat("Ready", pct, "%", "of the whole medley", "#b99bff"),
+    ].join("");
+
+    // timeline: width = time, height = tempo
+    const box = document.getElementById("md-time"), W = Math.max(320, box.clientWidth), narrow = W < 640, H = narrow ? 230 : 270;
+    const pad = { l: 34, r: 6, t: 26, b: 52 }, iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    const x = (t) => pad.l + (t / total) * iw, y = (b) => pad.t + ih - ((b - 50) / 75) * ih;
+    let svg = `<svg width="${W}" height="${H}" role="img" aria-label="Medley timeline: ${mdOrder().map((i) => `${MEDLEY[i].t} ${MEDLEY[i].bpm} bpm`).join(", ")}; total ${mmss(runS)}">`;
+    for (const b of [60, 80, 100, 120]) svg += `<line x1="${pad.l}" x2="${W - pad.r}" y1="${y(b)}" y2="${y(b)}" stroke="rgba(255,255,255,.07)"/><text x="${pad.l - 6}" y="${y(b) + 4}" text-anchor="end" font-size="11.5" fill="#7c89a8">${b}</text>`;
+    svg += `<text x="${pad.l - 6}" y="${pad.t - 10}" text-anchor="end" font-size="11" fill="#7c89a8">bpm</text>`;
+    out.forEach((sg) => {
+      const x0 = x(sg.t0), w = Math.max(1, x(sg.t0 + sg.d) - x0 - 2);
+      if (sg.kind === "song") {
+        const st = md.items[`s${SID(sg.i)}`]?.status ?? 0;
+        const tip = `<b>${sg.k + 1}. ${esc(sg.m.t)}</b> · ${sg.m.key} · ${sg.m.bpm} bpm · ${mmss(sg.t0)}–${mmss(sg.t0 + sg.d)}<br>${sg.m.chords.filter((c) => c !== "|").join(" ")} · ${STATUS[st]}`;
+        svg += `<g data-tip="${esc(tip)}" tabindex="0"><rect x="${x0}" y="${y(sg.bpm)}" width="${w}" height="${pad.t + ih - y(sg.bpm)}" fill="${tempoC(sg.bpm)}"/>
+          <rect x="${x0}" y="${pad.t + ih + 4}" width="${w}" height="6" fill="${STATUS_C[st]}"/>
+          ${w > 16 ? `<text x="${x0 + w / 2}" y="${y(sg.bpm) + 22}" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="${w > 34 ? 20 : 15}" fill="#0b1a33">${sg.k + 1}</text>` : ""}
+          ${!narrow && w > 52 ? `<text x="${x0 + w / 2}" y="${pad.t + ih + 26}" text-anchor="middle" font-size="12" font-weight="700" fill="#b9c3d9">${esc(sg.m.key.split(" ")[0])}</text>` : ""}</g>`;
+      } else if (sg.d > 0) {
+        const tip = `<b>Link ${mdLinks().slice(0, sg.k + 1).filter((l) => l.bars).length}${sg.lk.generated ? " (new)" : ""}</b> · ${esc(sg.lk.how)}<br>${sg.lk.chords.join(" ")}${sg.from !== sg.to ? ` · ${sg.from} → ${sg.to} bpm` : ""}`;
+        svg += `<g data-tip="${esc(tip)}" tabindex="0"><path d="M${x0},${pad.t + ih} L${x0},${y(sg.from)} L${x0 + w},${y(sg.to)} L${x0 + w},${pad.t + ih} Z" fill="#ffd23f" opacity=".9"/>
+          <rect x="${x0}" y="${pad.t + ih + 4}" width="${w}" height="6" fill="${STATUS_C[md.items[sg.lk.key]?.status ?? 0]}"/></g>`;
+      }
+    });
+    for (let m = 0; m <= total - 20; m += 60) svg += `<text x="${x(m)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#7c89a8">${m / 60}:00</text>`;
+    svg += `<text x="${x(total)}" y="${H - 8}" text-anchor="end" font-size="12" font-weight="700" fill="#ffd23f">${mmss(runS)}</text>`;
+    svg += `</svg>`;
+    box.innerHTML = svg + `<div class="md-tip" hidden></div>`;
+    const tipEl = box.querySelector(".md-tip");
+    box.querySelectorAll("[data-tip]").forEach((g) => {
+      const showT = (e) => { const r = box.getBoundingClientRect(), b = g.getBoundingClientRect(); tipEl.innerHTML = g.dataset.tip; tipEl.hidden = false;
+        tipEl.style.left = Math.min(Math.max((e?.clientX ?? b.left + b.width / 2) - r.left, 130), r.width - 130) + "px"; tipEl.style.top = b.top - r.top + "px"; };
+      g.addEventListener("mousemove", showT); g.addEventListener("focus", () => showT()); g.addEventListener("mouseleave", () => (tipEl.hidden = true)); g.addEventListener("blur", () => (tipEl.hidden = true));
+    });
+
+    // progress ring + status bars
+    const R = 60, C = 2 * Math.PI * R, ids = mdItems();
+    const counts = [0, 1, 2, 3].map((v) => ids.filter((id) => (md.items[id]?.status ?? 0) === v).length);
+    document.getElementById("md-ring").innerHTML = `<svg viewBox="0 0 150 150" role="img" aria-label="${pct}% ready">
+        <circle cx="75" cy="75" r="${R}" fill="none" stroke="rgba(255,255,255,.1)" stroke-width="16"/>
+        <circle cx="75" cy="75" r="${R}" fill="none" stroke="#3ddc84" stroke-width="16" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - pct / 100)}" transform="rotate(-90 75 75)"/>
+        <text x="75" y="84" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="40" fill="#f4f1e8">${pct}%</text>
+        <text x="75" y="104" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-weight="700" font-size="11" letter-spacing="2" fill="#7c89a8">READY</text></svg>
+      <div class="md-bars">${[3, 2, 1, 0].map((v) => `<div class="row"><span>${STATUS[v]}</span><div class="tr"><i style="width:${(counts[v] / ids.length) * 100}%;background:${STATUS_C[v]}"></i></div><b>${counts[v]}</b></div>`).join("")}
+        <div class="muted" style="font-size:13.5px">${ids.length} parts: ${MEDLEY.length} songs and ${ids.length - MEDLEY.length} links. Solid counts 3, getting there 2, learning 1.</div></div>`;
+
+    // running order
+    const prog = (id) => { const it = md.items[id] ?? {}; const v = it.status ?? 0;
+      return `<div class="md-prog"><div class="md-status" role="group" aria-label="Status">${STATUS.map((s2, k) => `<button type="button" data-id="${id}" data-v="${k}" aria-pressed="${v === k}">${s2}</button>`).join("")}</div>
+        <input type="text" data-note="${id}" value="${esc(it.note)}" placeholder="Note to self" aria-label="Note">${it.at ? `<span class="when">${esc(it.at)}</span>` : ""}</div>`; };
+    const order = mdOrder();
+    document.getElementById("md-list").innerHTML = `<div class="md-tools"><span><b>⠿ Drag a song</b> (or use the arrows) to change the order. The links between songs rewrite themselves.</span>${isScoreOrder() ? "" : `<button type="button" data-reset>Reset to the score’s order</button>`}</div>` + order.map((i, k) => {
+      const m = MEDLEY[i], c = tempoC(m.bpm), lk = LINKS[k], lkNo = LINKS.slice(0, k + 1).filter((l) => l.bars).length;
+      return `<div class="md-song" data-sid="${m.id}" style="--c:${c}"><div class="num">${String(k + 1).padStart(2, "0")}
+            <div class="md-move"><button type="button" class="md-drag" aria-label="Drag ${esc(m.t)} to reorder" title="Drag to reorder">⠿</button>
+            <button type="button" data-move="-1" data-sid="${m.id}" aria-label="Move ${esc(m.t)} earlier"${k === 0 ? " disabled" : ""}>▲</button><button type="button" data-move="1" data-sid="${m.id}" aria-label="Move ${esc(m.t)} later"${k === order.length - 1 ? " disabled" : ""}>▼</button></div></div><div>
+          <div class="head"><h3>${esc(m.t)}</h3><span class="by">${esc(m.by)}</span></div>
+          <div class="md-meta"><span class="k">${m.key}</span><span>♩ = ${m.bpm}</span><span>${m.rep}</span><span>${m.dyn}</span><span>${m.bars * m.reps + (m.tail ?? 0)} bars</span></div>
+          <div class="md-chords" data-src="s${i}">${m.chords.map((ch, n) => ch === "|" ? `<span style="width:100%"></span>` : `<button type="button" class="chd" data-n="${n}" data-ch="${esc(ch)}" aria-label="Play ${esc(ch)}">${ch}</button>`).join("")}<button type="button" class="md-play" data-src="s${i}" aria-label="Play ${esc(m.t)} chords at ${m.bpm} bpm" title="Play at ♩ = ${m.bpm}">▶</button></div>
+          ${m.note ? `<div class="md-note">${esc(m.note)}</div>` : ""}
+          ${prog(`s${m.id}`)}</div><div class="md-staff" data-src="s${i}" aria-label="${esc(m.t)}: staff notation from your score"></div></div>
+        ${lk && lk.direct ? `<div class="md-link direct"><div class="lk">→</div><div><div class="how">${esc(lk.how)}</div></div></div>` : lk ? `<div class="md-link${lk.generated ? " gen" : ""}"><div class="lk">Link ${lkNo}${lk.generated ? `<small>New · check by ear</small>` : ""}</div><div><div class="how">${esc(lk.how)} <span class="muted" style="font-weight:500">· into ${esc(MEDLEY[order[k + 1]].t)}</span></div><div class="md-chords" data-src="l${k}" style="margin-top:5px">${lk.chords.map((ch, n) => `<button type="button" class="chd" data-n="${n}" data-ch="${esc(ch)}" aria-label="Play ${esc(ch)}">${ch}</button>`).join("")}<button type="button" class="md-play" data-src="l${k}" aria-label="Play link ${lkNo}" title="Play the link">▶</button></div>${prog(lk.key)}</div><div class="md-staff" data-src="l${k}" aria-label="Link ${lkNo}: staff notation"></div></div>` : ""}`;
+    }).join("");
+    document.getElementById("md-sync").textContent = mdSync;
+    drawStaffs();
+
+    // log
+    const lg = [...md.log].sort((a, b) => b.date.localeCompare(a.date));
+    document.getElementById("md-log-list").innerHTML = lg.length ? lg.map((e) => `<li><span class="dt">${new Date(e.date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span><span>${esc(e.text)}</span><button type="button" data-del="${md.log.indexOf(e)}" aria-label="Delete entry">✕</button></li>`).join("") : `<li><span class="dt">—</span><span class="muted">No entries yet. Add one after each practice.</span><span></span></li>`;
+    const dIn = document.getElementById("md-log-date"); if (!dIn.value) dIn.value = new Date().toLocaleDateString("en-CA");
+  }
+  document.getElementById("md-list").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-id]"); if (!b) return;
+    const it = md.items[b.dataset.id] ?? {};
+    md.items[b.dataset.id] = { ...it, status: +b.dataset.v, at: new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short" }) };
+    mdSave(); const y = scrollY; renderMedley(); scrollTo(0, y);
+  });
+  function mdSetOrder(ids) { stopPlay(); md.order = ids; if (isScoreOrder()) delete md.order; mdSave(); const y = scrollY; renderMedley(); scrollTo(0, y); }
+  document.getElementById("md-list").addEventListener("click", (e) => {
+    const mv = e.target.closest("button[data-move]"), rs = e.target.closest("button[data-reset]");
+    if (rs) return mdSetOrder(SCORE_ORDER.map(SID));
+    if (!mv) return;
+    const ids = mdOrder().map(SID), k = ids.indexOf(+mv.dataset.sid), to = k + +mv.dataset.move;
+    if (to < 0 || to >= ids.length) return;
+    [ids[k], ids[to]] = [ids[to], ids[k]]; mdSetOrder(ids);
+    requestAnimationFrame(() => document.querySelector(`.md-song[data-sid="${mv.dataset.sid}"] button[data-move="${mv.dataset.move}"]`)?.focus());
+  });
+  // drag: pointer events so it works with a mouse, a finger or a pencil
+  document.getElementById("md-list").addEventListener("pointerdown", (e) => {
+    const h = e.target.closest(".md-drag"); if (!h) return;
+    e.preventDefault();
+    const list = document.getElementById("md-list"), card = h.closest(".md-song");
+    list.querySelectorAll(".md-link").forEach((l) => l.remove());
+    list.classList.add("reordering"); card.classList.add("lifted");
+    try { h.setPointerCapture(e.pointerId); } catch {}
+    let raf = 0, lastY = e.clientY;
+    const place = () => {
+      const others = [...list.querySelectorAll(".md-song")].filter((c) => c !== card);
+      const before = others.find((c) => { const r = c.getBoundingClientRect(); return lastY < r.top + r.height / 2; });
+      before ? list.insertBefore(card, before) : list.appendChild(card);
+      if (lastY < 70) scrollBy(0, -14); else if (lastY > innerHeight - 70) scrollBy(0, 14);
+      raf = 0;
+    };
+    const move = (ev) => { lastY = ev.clientY; if (!raf) raf = requestAnimationFrame(place); };
+    const up = () => {
+      removeEventListener("pointermove", move); removeEventListener("pointerup", up); removeEventListener("pointercancel", up);
+      list.classList.remove("reordering");
+      mdSetOrder([...list.querySelectorAll(".md-song")].map((c) => +c.dataset.sid));
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", up); addEventListener("pointercancel", up);
+  });
+  document.getElementById("md-list").addEventListener("change", (e) => {
+    const inp = e.target.closest("input[data-note]"); if (!inp) return;
+    md.items[inp.dataset.note] = { ...(md.items[inp.dataset.note] ?? {}), note: inp.value.slice(0, 500) }; mdSave();
+  });
+  document.getElementById("md-log-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const date = document.getElementById("md-log-date").value, text = document.getElementById("md-log-text").value.trim();
+    if (!date || !text) return;
+    md.log.push({ date, text }); document.getElementById("md-log-text").value = ""; mdSave(); renderMedley();
+  });
+  document.getElementById("md-log-list").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-del]"); if (!b) return;
+    md.log.splice(+b.dataset.del, 1); mdSave(); renderMedley();
+  });
+  let mdRz; addEventListener("resize", () => { clearTimeout(mdRz); mdRz = setTimeout(() => { if (!document.getElementById("medley").hidden) renderMedley(); }, 150); });
+
+
+  // ---------- chord playback: a small piano-like synth (Web Audio, no files)
+  const QUAL = [["m7♭5", [0, 3, 6, 10]], ["maj7", [0, 4, 7, 11]], ["7sus4", [0, 5, 7, 10]], ["m7", [0, 3, 7, 10]], ["m6", [0, 3, 7, 9]], ["sus4", [0, 5, 7]], ["sus2", [0, 2, 7]], ["dim", [0, 3, 6]],
+    ["m", [0, 3, 7]], ["9", [0, 4, 7, 10, 14]], ["7", [0, 4, 7, 10]], ["6", [0, 4, 7, 9]], ["+", [0, 4, 8]], ["", [0, 4, 7]]];
+  const pcOf = (n) => { const m = /^([A-G])([♭♯]?)/.exec(n); return m ? (({ C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 })[m[1]] + (m[2] === "♯" ? 1 : m[2] === "♭" ? -1 : 0) + 12) % 12 : null; };
+  function chordNotes(sym) { // MIDI notes: bass in octave 2, close voicing around middle C
+    const [main, slash] = sym.split("/"), m = /^([A-G][♭♯]?)(.*)$/.exec(main); if (!m) return [];
+    const root = pcOf(m[1]), q = (QUAL.find(([k]) => m[2] === k) ?? QUAL.find(([k]) => k && m[2].startsWith(k)) ?? QUAL.at(-1))[1];
+    const bassPc = slash ? pcOf(slash) : root, bass = 36 + ((bassPc - 4 + 12) % 12) + 4; // E2..D#3
+    let r = 55 + ((root - 7 + 12) % 12); // G3..F#4
+    return [bass, ...q.map((iv) => r + iv)];
+  }
+  let AC = null, master = null;
+  function audio() {
+    if (!AC) {
+      try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch {}
+      AC = new (window.AudioContext || window.webkitAudioContext)();
+      const comp = AC.createDynamicsCompressor(); master = AC.createGain(); master.gain.value = 0.5;
+      master.connect(comp); comp.connect(AC.destination);
+    }
+    if (AC.state === "suspended") AC.resume();
+    return AC;
+  }
+  function note(midi, t, dur, vel = 1) {
+    const f = 440 * 2 ** ((midi - 69) / 12), g = AC.createGain(), lp = AC.createBiquadFilter();
+    lp.type = "lowpass"; lp.frequency.setValueAtTime(Math.min(9000, f * 9), t); lp.frequency.exponentialRampToValueAtTime(Math.max(300, f * 2), t + Math.min(dur, 1.6));
+    const peak = 0.16 * vel * (midi < 48 ? 1.3 : 1);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(peak, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(peak * 0.35, t + 0.35); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.35);
+    for (const [type, mult, amp] of [["triangle", 1, 1], ["sine", 2, 0.35], ["sine", 3, 0.12]]) {
+      const o = AC.createOscillator(), og = AC.createGain(); o.type = type; o.frequency.value = f * mult; og.gain.value = amp;
+      o.connect(og); og.connect(lp); o.start(t); o.stop(t + dur + 0.4);
+    }
+    lp.connect(g); g.connect(master);
+  }
+  function strum(sym, t, dur, vel = 1) { chordNotes(sym).forEach((n, i) => note(n, t + (i ? 0.012 * i : 0), dur, i ? vel : vel * 1.1)); }
+  // how many beats each chord gets: whole or half bars where possible, otherwise spread over the beats
+  function beatsFor(chords, barsList) {
+    const segsC = [[]]; chords.forEach((c) => (c === "|" ? segsC.push([]) : segsC.at(-1).push(c)));
+    return segsC.flatMap((seg, si) => {
+      const beats = (barsList[si] ?? barsList[0]) * 4, n = seg.length;
+      const unit = n <= beats / 4 ? 4 : n <= beats / 2 ? 2 : 1, slots = beats / unit, base = Math.floor(slots / n), extra = slots - base * n;
+      return seg.map((c, k) => ({ c, beats: (base + (k < extra ? 1 : 0)) * unit }));
+    });
+  }
+  let playing = null; // { src, timers, end }
+  function stopPlay() {
+    if (!playing) return;
+    playing.timers.forEach(clearTimeout); master?.gain.cancelScheduledValues(0);
+    if (master) { master.gain.setValueAtTime(master.gain.value, AC.currentTime); master.gain.linearRampToValueAtTime(0.0001, AC.currentTime + 0.08); setTimeout(() => master.gain.setValueAtTime(0.5, AC.currentTime), 120); }
+    document.querySelectorAll(".md-play.playing").forEach((b) => { b.classList.remove("playing"); b.textContent = "▶"; });
+    document.querySelectorAll(".chd.on").forEach((b) => b.classList.remove("on"));
+    document.querySelectorAll(".st-hl").forEach((h) => (h.hidden = true));
+    playing = null;
+  }
+  function flash(src, n, ms) {
+    const el = document.querySelector(`.md-chords[data-src="${src}"] .chd[data-n="${n}"]`); if (!el) return;
+    document.querySelectorAll(`.md-chords[data-src="${src}"] .chd.on`).forEach((b) => b.classList.remove("on"));
+    el.classList.add("on");
+  }
+  function playSeq(src) {
+    const wasSame = playing?.src === src; stopPlay(); if (wasSame) return;
+    audio();
+    const S = staffSource(src), sec = S.sec, spb = 60 / S.bpm, t0 = AC.currentTime + 0.12, timers = [];
+    const align = alignChords(sec, S.chords), at = (mi, t) => t0 + (mi * 16 + t) / 4 * spb;
+    let lastCi = -1;
+    sec.m.forEach((mm, mi) => {
+      timers.push(setTimeout(() => staffHL(src, mi), (at(mi, 0) - AC.currentTime) * 1000));
+      const onsets = new Set();
+      for (const h of ["rh", "lh"]) for (const [t, d, ns] of mm[h]) { ns.forEach((n, k) => note(n, at(mi, t) + (k ? 0.006 * k : 0), d / 4 * spb, h === "lh" ? 1.05 : 0.9)); onsets.add(t); }
+      [...onsets].sort((a, b) => a - b).forEach((t) => { const ci = align.get(`${mi}:${t}`); if (ci != null && ci !== lastCi) { lastCi = ci; const n = S.chords[ci].n; timers.push(setTimeout(() => flash(src, n), (at(mi, t) - AC.currentTime) * 1000)); } });
+    });
+    const end = at(sec.m.length, 0);
+    timers.push(setTimeout(stopPlay, (end - AC.currentTime) * 1000 + 300));
+    playing = { src, timers };
+    const b = document.querySelector(`.md-play[data-src="${src}"]`); if (b) { b.classList.add("playing"); b.textContent = "■"; b.setAttribute("aria-label", "Stop"); }
+  }
+  document.getElementById("md-list").addEventListener("click", (e) => {
+    const pl = e.target.closest(".md-play"); if (pl) return playSeq(pl.dataset.src);
+    const ch = e.target.closest(".chd"); if (!ch) return;
+    stopPlay(); audio(); strum(ch.dataset.ch, AC.currentTime + 0.02, 1.6);
+    ch.classList.add("on"); setTimeout(() => ch.classList.remove("on"), 450);
+  });
+  addEventListener("hashchange", stopPlay);
+
+
+  // ---------- staff notation: drawn from the score's MIDI (LilyPond), same notes as the PDF
+  const NOTATION = {"s10":{"sf":-1,"mi":0,"reps":1,"tailStart":null,"m":[{"rh":[[0,2,[62,66]],[2,2,[59]],[4,2,[62,66]],[6,2,[59]],[8,2,[62,66]],[10,2,[59]],[12,2,[62,66]],[14,2,[59]]],"lh":[[0,16,[47]]]},{"rh":[[0,2,[65,69]],[2,2,[59]],[4,2,[65,69]],[6,2,[60]],[8,2,[62,65,69]],[10,2,[60]],[12,4,[59,69]]],"lh":[[0,16,[41]]]},{"rh":[[0,2,[65,70]],[2,2,[62]],[4,2,[65,70]],[6,2,[62]],[8,4,[70,74]],[12,1,[72]],[13,1,[70]],[14,2,[65]]],"lh":[[0,8,[46]],[8,4,[46]],[12,4,[46]]]},{"rh":[[0,2,[65,69]],[2,2,[60]],[4,2,[65,69]],[6,2,[60]],[8,2,[65,72]],[10,2,[60]],[12,1,[65,69]],[13,1,[67]],[14,2,[60,65]]],"lh":[[0,8,[45]],[8,8,[45]]]},{"rh":[[0,2,[58,62,65]],[2,2,[55]],[4,2,[58,62,65]],[6,2,[55]],[8,2,[58,62,65]],[10,2,[55]],[12,2,[58,62,65]],[14,2,[55]]],"lh":[[0,16,[43]]]},{"rh":[[0,2,[58,62,64]],[2,2,[55]],[4,2,[58,62,64]],[6,2,[55]],[8,2,[58,62,64]],[10,2,[55]],[12,2,[58,62,64]],[14,2,[55]]],"lh":[[0,16,[48]]]},{"rh":[[0,2,[58,62,65]],[2,2,[55]],[4,2,[58,62,65]],[6,2,[55]],[8,2,[58,62,65]],[10,2,[55]],[12,1,[58,62,65]],[13,3,[55]]],"lh":[[0,16,[43]]]},{"rh":[[0,2,[58,62,64]],[2,2,[55]],[4,2,[58,62,64]],[6,2,[55]],[8,2,[58,62,64]],[10,2,[55]],[12,1,[58,62,64]],[13,3,[55]]],"lh":[[0,12,[48]],[12,1,[48]],[13,3,[48]]]}],"source":"Trinity Rock & Pop Keyboards Grade 3, bars 1-8, read from your photo","cb":[0,1,2,3,4,5,6,7]},"s0":{"sf":-2,"mi":0,"reps":1,"tailStart":null,"m":[{"rh":[[0,6,[58,62,65]],[6,2,[62,65]],[8,4,[58,62,65]],[12,4,[62,65]]],"lh":[[0,8,[46]],[8,8,[53]]]},{"rh":[[0,6,[58,62,65]],[6,2,[62,65]],[8,4,[58,62,65]],[12,4,[62,65]]],"lh":[[0,8,[46]],[8,8,[53]]]},{"rh":[[0,6,[58,62,67]],[6,2,[62,67]],[8,4,[58,62,67]],[12,4,[62,67]]],"lh":[[0,8,[43]],[8,8,[50]]]},{"rh":[[0,6,[58,62,67]],[6,2,[62,67]],[8,4,[58,62,67]],[12,4,[62,67]]],"lh":[[0,8,[43]],[8,8,[50]]]},{"rh":[[0,6,[60,63,67]],[6,2,[63,67]],[8,4,[60,63,67]],[12,4,[63,67]]],"lh":[[0,8,[48]],[8,8,[55]]]},{"rh":[[0,6,[57,63,65]],[6,2,[63,65]],[8,4,[57,63,65]],[12,4,[63,65]]],"lh":[[0,8,[41]],[8,8,[48]]]},{"rh":[[0,6,[58,62,65]],[6,2,[62,65]],[8,4,[58,62,65]],[12,4,[62,65]]],"lh":[[0,8,[46]],[8,8,[53]]]},{"rh":[[0,6,[58,62,67]],[6,2,[62,67]],[8,4,[58,62,67]],[12,4,[62,67]]],"lh":[[0,8,[43]],[8,8,[50]]]}]},"l0":{"sf":-2,"mi":0,"reps":1,"m":[{"rh":[[0,8,[60,63,67]],[8,8,[59,63,67]]],"lh":[[0,8,[48]],[8,8,[47]]]},{"rh":[[0,8,[58,63,67]],[8,8,[57,60,63]]],"lh":[[0,8,[46]],[8,8,[45]]]},{"rh":[[0,16,[56,60,63]]],"lh":[[0,16,[44]]]},{"rh":[[0,16,[56,58,61]]],"lh":[[0,16,[51]]]}]},"s1":{"sf":-4,"mi":0,"reps":2,"tailStart":null,"m":[{"rh":[[0,2,[56]],[2,2,[60]],[4,2,[63]],[6,2,[60]],[8,2,[55]],[10,2,[58]],[12,2,[63]],[14,2,[58]]],"lh":[[0,8,[44]],[8,8,[48]]]},{"rh":[[0,2,[53]],[2,2,[56]],[4,2,[61]],[6,2,[56]],[8,2,[56]],[10,2,[58]],[12,2,[61]],[14,2,[58]]],"lh":[[0,8,[46]],[8,8,[51]]]},{"rh":[[0,2,[56]],[2,2,[60]],[4,2,[63]],[6,2,[60]],[8,2,[55]],[10,2,[58]],[12,2,[63]],[14,2,[58]]],"lh":[[0,8,[44]],[8,8,[48]]]},{"rh":[[0,2,[53]],[2,2,[56]],[4,2,[61]],[6,2,[56]],[8,2,[56]],[10,2,[58]],[12,2,[61]],[14,2,[58]]],"lh":[[0,8,[46]],[8,8,[51]]]}]},"l1":{"sf":-4,"mi":0,"reps":1,"m":[{"rh":[[0,8,[56,60,63]],[8,8,[55,60,63]]],"lh":[[0,8,[44]],[8,8,[44]]]},{"rh":[[0,8,[53,55,60]],[8,8,[53,55,59]]],"lh":[[0,8,[43]],[8,8,[43]]]}]},"s2":{"sf":-3,"mi":1,"reps":2,"tailStart":null,"m":[{"rh":[[0,8,[63,67,72]],[8,8,[65,68,72]]],"lh":[[0,2,[36]],[2,2,[43]],[4,2,[48]],[6,2,[43]],[8,2,[36]],[10,2,[44]],[12,2,[48]],[14,2,[44]]]},{"rh":[[0,8,[63,67,72]],[8,8,[65,68,72]]],"lh":[[0,2,[36]],[2,2,[43]],[4,2,[48]],[6,2,[43]],[8,2,[36]],[10,2,[44]],[12,2,[48]],[14,2,[44]]]},{"rh":[[0,8,[63,68,72]],[8,8,[65,68,72]]],"lh":[[0,2,[44]],[2,2,[51]],[4,2,[56]],[6,2,[51]],[8,2,[44]],[10,2,[53]],[12,2,[56]],[14,2,[53]]]},{"rh":[[0,8,[63,67,72]],[8,4,[65,67,72]],[12,4,[65,67,71]]],"lh":[[0,2,[44]],[2,2,[51]],[4,2,[56]],[6,2,[51]],[8,2,[43]],[10,2,[50]],[12,2,[43]],[14,2,[50]]]}]},"l2":{"sf":-3,"mi":1,"reps":1,"m":[{"rh":[[0,16,[65,67,71]]],"lh":[[0,16,[43]]]}]},"s3":{"sf":0,"mi":0,"reps":1,"tailStart":null,"m":[{"rh":[[0,2,[64]],[2,2,[67,72]],[4,2,[64]],[6,2,[67,72]],[8,2,[62]],[10,2,[67,71]],[12,2,[62]],[14,2,[67,71]]],"lh":[[0,8,[48]],[8,8,[43]]]},{"rh":[[0,2,[64]],[2,2,[69,72]],[4,2,[64]],[6,2,[69,72]],[8,2,[64]],[10,2,[69,72]],[12,2,[62]],[14,2,[69,72]]],"lh":[[0,8,[45]],[8,4,[41]],[12,4,[41]]]},{"rh":[[0,2,[64]],[2,2,[67,72]],[4,2,[64]],[6,2,[67,72]],[8,2,[62]],[10,2,[67,71]],[12,2,[62]],[14,2,[67,71]]],"lh":[[0,8,[48]],[8,8,[43]]]},{"rh":[[0,2,[65]],[2,2,[69,72]],[4,2,[64]],[6,2,[67,72]],[8,2,[60]],[10,2,[65,69]],[12,2,[60]],[14,2,[64,67]]],"lh":[[0,4,[41]],[4,4,[40]],[8,4,[50]],[12,4,[48]]]}]},"l3":{"sf":0,"mi":0,"reps":1,"m":[{"rh":[[0,8,[65,70,74]],[8,8,[64,70,72]]],"lh":[[0,8,[48]],[8,8,[48]]]}]},"s4":{"sf":-1,"mi":0,"reps":2,"tailStart":null,"m":[{"rh":[[0,6,[65,69,72]],[6,2,[65,69,72]],[10,6,[65,69,72]]],"lh":[[0,6,[41]],[6,2,[48]],[8,8,[41]]]},{"rh":[[0,6,[64,69,72]],[6,2,[64,69,72]],[10,6,[64,69,72]]],"lh":[[0,6,[41]],[6,2,[48]],[8,8,[41]]]},{"rh":[[0,6,[62,65,69]],[6,2,[62,65,69]],[10,6,[62,65,69]]],"lh":[[0,6,[46]],[6,2,[53]],[8,8,[46]]]},{"rh":[[0,6,[62,65,70]],[6,2,[62,65,70]],[10,6,[62,65,70]]],"lh":[[0,6,[48]],[6,2,[53]],[8,8,[48]]]}]},"l4":{"sf":-1,"mi":0,"reps":1,"m":[{"rh":[[0,16,[57,60,65]]],"lh":[[0,16,[41]]]},{"rh":[[0,16,[57,60,65]]],"lh":[[0,16,[40]]]}]},"s5":{"sf":-1,"mi":1,"reps":2,"tailStart":null,"m":[{"rh":[[0,8,[57,60,65]],[8,4,[60,65]],[12,4,[57]]],"lh":[[0,2,[38]],[2,2,[45]],[4,2,[50]],[6,2,[45]],[8,2,[38]],[10,2,[45]],[12,2,[50]],[14,2,[45]]]},{"rh":[[0,8,[58,62,65]],[8,4,[62,65]],[12,4,[58]]],"lh":[[0,2,[34]],[2,2,[41]],[4,2,[46]],[6,2,[41]],[8,2,[34]],[10,2,[41]],[12,2,[46]],[14,2,[41]]]},{"rh":[[0,8,[57,60,65]],[8,4,[60,65]],[12,4,[57]]],"lh":[[0,2,[41]],[2,2,[48]],[4,2,[53]],[6,2,[48]],[8,2,[41]],[10,2,[48]],[12,2,[53]],[14,2,[48]]]},{"rh":[[0,8,[55,60,65]],[8,4,[60,65]],[12,4,[55]]],"lh":[[0,2,[41]],[2,2,[48]],[4,2,[53]],[6,2,[48]],[8,2,[41]],[10,2,[48]],[12,2,[53]],[14,2,[48]]]}]},"l5":{"sf":-1,"mi":1,"reps":1,"m":[{"rh":[[0,16,[65,70,74]]],"lh":[[0,16,[46]]]},{"rh":[[0,8,[67,69,74]],[8,8,[67,69,73]]],"lh":[[0,8,[45]],[8,8,[45]]]}]},"s6":{"sf":2,"mi":0,"reps":2,"tailStart":null,"m":[{"rh":[[2,2,[66,69,74]],[6,2,[66,69,74]],[10,2,[62,69,74]],[14,2,[62,69,74]]],"lh":[[0,4,[50]],[4,4,[50]],[8,4,[42]],[12,4,[42]]]},{"rh":[[2,2,[62,67,71]],[6,2,[62,67,71]],[10,2,[61,64,69]],[14,2,[61,64,69]]],"lh":[[0,4,[43]],[4,4,[43]],[8,4,[45]],[12,4,[45]]]},{"rh":[[2,2,[66,69,74]],[6,2,[66,69,74]],[10,2,[62,69,74]],[14,2,[62,69,74]]],"lh":[[0,4,[50]],[4,4,[50]],[8,4,[42]],[12,4,[42]]]},{"rh":[[2,2,[62,67,71]],[6,2,[62,67,71]],[10,2,[61,64,69]],[14,2,[61,64,69]]],"lh":[[0,4,[43]],[4,4,[43]],[8,4,[45]],[12,4,[45]]]}]},"l6":{"sf":2,"mi":0,"reps":1,"m":[{"rh":[[0,16,[66,69,74]]],"lh":[[0,16,[50]]]},{"rh":[[0,16,[66,69,74]]],"lh":[[0,16,[48]]]}]},"s7":{"sf":1,"mi":0,"reps":3,"tailStart":null,"m":[{"rh":[[0,6,[64,67,72]],[6,6,[64,67,72]],[12,4,[64,67,72]]],"lh":[[0,2,[36]],[2,2,[36]],[4,2,[36]],[6,2,[36]],[8,2,[36]],[10,2,[36]],[12,2,[36]],[14,2,[36]]]},{"rh":[[0,6,[64,67,72]],[6,6,[64,67,72]],[12,4,[64,67,72]]],"lh":[[0,2,[36]],[2,2,[36]],[4,2,[36]],[6,2,[36]],[8,2,[36]],[10,2,[36]],[12,2,[36]],[14,2,[36]]]},{"rh":[[0,6,[66,69,74]],[6,6,[66,69,74]],[12,4,[66,69,74]]],"lh":[[0,2,[38]],[2,2,[38]],[4,2,[38]],[6,2,[38]],[8,2,[38]],[10,2,[38]],[12,2,[38]],[14,2,[38]]]},{"rh":[[0,6,[66,69,74]],[6,6,[66,69,74]],[12,4,[66,69,74]]],"lh":[[0,2,[38]],[2,2,[38]],[4,2,[38]],[6,2,[38]],[8,2,[38]],[10,2,[38]],[12,2,[38]],[14,2,[38]]]}]},"l7":{"sf":1,"mi":0,"reps":1,"m":[{"rh":[[0,16,[64,67,72]]],"lh":[[0,16,[36]]]},{"rh":[[0,16,[66,69,74]]],"lh":[[0,16,[38]]]}]},"s8":{"sf":4,"mi":0,"reps":1,"tailStart":null,"m":[{"rh":[[0,4,[68,71,76]],[4,2,[68]],[6,2,[71]],[8,4,[68,71,76]],[12,2,[76]],[14,2,[71]]],"lh":[[0,4,[40]],[4,4,[52]],[8,4,[40]],[12,4,[52]]]},{"rh":[[0,4,[66,71,75]],[4,2,[66]],[6,2,[71]],[8,4,[66,71,75]],[12,2,[75]],[14,2,[71]]],"lh":[[0,4,[35]],[4,4,[47]],[8,4,[35]],[12,4,[47]]]},{"rh":[[0,4,[64,68,73]],[4,2,[64]],[6,2,[68]],[8,4,[64,68,73]],[12,2,[73]],[14,2,[68]]],"lh":[[0,4,[37]],[4,4,[49]],[8,4,[37]],[12,4,[49]]]},{"rh":[[0,4,[64,69,73]],[4,2,[64]],[6,2,[69]],[8,4,[64,69,73]],[12,2,[73]],[14,2,[69]]],"lh":[[0,4,[45]],[4,4,[57]],[8,4,[45]],[12,4,[57]]]},{"rh":[[0,4,[68,71,76]],[4,2,[68]],[6,2,[71]],[8,4,[68,71,76]],[12,2,[76]],[14,2,[71]]],"lh":[[0,4,[40]],[4,4,[52]],[8,4,[40]],[12,4,[52]]]},{"rh":[[0,4,[66,71,75]],[4,2,[66]],[6,2,[71]],[8,4,[66,71,75]],[12,2,[75]],[14,2,[71]]],"lh":[[0,4,[35]],[4,4,[47]],[8,4,[35]],[12,4,[47]]]},{"rh":[[0,4,[63,68,71]],[4,2,[63]],[6,2,[68]],[8,4,[63,68,71]],[12,2,[71]],[14,2,[68]]],"lh":[[0,4,[44]],[4,4,[56]],[8,4,[44]],[12,4,[56]]]},{"rh":[[0,4,[64,69,73]],[4,2,[64]],[6,2,[69]],[8,4,[64,69,73]],[12,2,[73]],[14,2,[69]]],"lh":[[0,4,[45]],[4,4,[57]],[8,4,[45]],[12,4,[57]]]}]},"l8":{"sf":4,"mi":0,"reps":1,"m":[{"rh":[[0,16,[68,71,76]]],"lh":[[0,16,[40]]]},{"rh":[[0,16,[68,71,73]]],"lh":[[0,16,[41]]]}]},"s9":{"sf":3,"mi":1,"reps":2,"tailStart":4,"m":[{"rh":[[0,6,[66,69,73]],[6,2,[66,69,73]],[8,4,[66,69,73]],[12,4,[66,69,73]]],"lh":[[0,2,[42]],[2,2,[54]],[4,2,[42]],[6,2,[54]],[8,2,[42]],[10,2,[54]],[12,2,[42]],[14,2,[54]]]},{"rh":[[0,6,[66,69,74]],[6,2,[66,69,74]],[8,4,[66,69,74]],[12,4,[66,69,74]]],"lh":[[0,2,[38]],[2,2,[50]],[4,2,[38]],[6,2,[50]],[8,2,[38]],[10,2,[50]],[12,2,[38]],[14,2,[50]]]},{"rh":[[0,6,[66,71,74]],[6,2,[66,71,74]],[8,4,[66,71,74]],[12,4,[66,71,74]]],"lh":[[0,2,[35]],[2,2,[47]],[4,2,[35]],[6,2,[47]],[8,2,[35]],[10,2,[47]],[12,2,[35]],[14,2,[47]]]},{"rh":[[0,4,[64,68,71]],[4,4,[64,68,71]],[8,4,[65,68,73]],[12,4,[65,68,73]]],"lh":[[0,2,[40]],[2,2,[52]],[4,2,[40]],[6,2,[52]],[8,2,[41]],[10,2,[53]],[12,2,[41]],[14,2,[53]]]},{"rh":[[0,4,[66,69,73]],[4,4,[66,69,73]],[8,4,[64,68,71]],[12,4,[64,68,71]]],"lh":[[0,2,[42]],[2,2,[54]],[4,2,[42]],[6,2,[54]],[8,2,[44]],[10,2,[56]],[12,2,[44]],[14,2,[56]]]},{"rh":[[0,4,[64,69,73]],[4,4,[64,69,73]],[8,4,[66,69,74]],[12,4,[66,69,74]]],"lh":[[0,2,[45]],[2,2,[57]],[4,2,[45]],[6,2,[57]],[8,2,[38]],[10,2,[50]],[12,2,[38]],[14,2,[50]]]},{"rh":[[0,6,[65,68,73]],[6,2,[65,68,73]],[8,4,[65,68,73]],[12,4,[65,68,73]]],"lh":[[0,2,[37]],[2,2,[49]],[4,2,[37]],[6,2,[49]],[8,2,[37]],[10,2,[49]],[12,2,[37]],[14,2,[49]]]},{"rh":[[0,16,[69,73,78]]],"lh":[[0,16,[42]]]}]}};
+  const LET = ["C", "D", "E", "F", "G", "A", "B"], LPC = [0, 2, 4, 5, 7, 9, 11];
+  const MAJ = { "-4": "Ab", "-3": "Eb", "-2": "Bb", "-1": "F", 0: "C", 1: "G", 2: "D", 3: "A", 4: "E" }, MIN = { "-4": "Fm", "-3": "Cm", "-2": "Gm", "-1": "Dm", 0: "Am", 1: "Em", 2: "Bm", 3: "F#m", 4: "C#m" };
+  const keySpec = (sec) => (sec.mi ? MIN : MAJ)[sec.sf];
+  const sp = (letter, acc) => ({ L: letter, a: acc }); // acc in semitones -2..2
+  function spellChord(sym) { // pc -> spelling, from the chord symbol itself
+    const out = {}, [main, slash] = sym.split("/"), m = /^([A-G])([♭♯]?)(.*)$/.exec(main); if (!m) return out;
+    const li = LET.indexOf(m[1]), rootPc = (LPC[li] + (m[2] === "♯" ? 1 : m[2] === "♭" ? -1 : 0) + 12) % 12;
+    const q = (QUAL.find(([k]) => m[3] === k) ?? QUAL.find(([k]) => k && m[3].startsWith(k)) ?? QUAL.at(-1))[1];
+    const OFF = { 14: 1, 0: 0, 2: 1, 3: 2, 4: 2, 5: 3, 6: 4, 7: 4, 8: m[3] === "+" ? 5 : 4, 9: 5, 10: 6, 11: 6 }; // B+ written B–D♯–G, as in the score
+    for (const iv of q) { const L = (li + OFF[iv]) % 7, pc = (rootPc + iv) % 12; let a = ((pc - LPC[L]) % 12 + 12) % 12; if (a > 6) a -= 12; out[pc] = sp(LET[L], a); }
+    if (slash) { const s = /^([A-G])([♭♯]?)/.exec(slash); if (s) { const L = LET.indexOf(s[1]), a = s[2] === "♯" ? 1 : s[2] === "♭" ? -1 : 0; out[(LPC[L] + a + 12) % 12] = sp(s[1], a); } }
+    return out;
+  }
+  function keySpell(sec, pc) {
+    const flats = sec.sf < 0 || (sec.sf === 0 && [10, 3].includes(pc));
+    const names = flats ? ["C", "D♭", "D", "E♭", "E", "F", "G♭", "G", "A♭", "A", "B♭", "B"] : ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+    const n = names[pc]; return sp(n[0], n[1] === "♯" ? 1 : n[1] === "♭" ? -1 : 0);
+  }
+  const vfKey = (midi, s) => { const nat = midi - s.a, oct = Math.floor(nat / 12) - 1; return `${s.L.toLowerCase()}${["bb", "b", "", "#", "##"][s.a + 2]}/${oct}`; };
+  // walk the chord list alongside the notes, so each onset knows its chord
+  function alignChords(sec, chordList) {
+    const pcsOf = (sym) => new Set(Object.keys(spellChord(sym)).map(Number));
+    const sets = chordList.map((c) => pcsOf(c.sym));
+    const onsets = [];
+    sec.m.forEach((mm, mi) => { const at = new Map(); for (const h of ["rh", "lh"]) for (const [t, , n] of mm[h]) { const o = at.get(t) ?? new Set(); n.forEach((x) => o.add(x % 12)); at.set(t, o); }
+      [...at.keys()].sort((a, b) => a - b).forEach((t) => onsets.push({ mi, t, pcs: at.get(t) })); });
+    if (sec.cb) return new Map(onsets.map((o) => [`${o.mi}:${o.t}`, sec.cb[o.mi]])); // one chord per bar, given with the notes
+    let ci = 0, startM = 0; const res = new Map();
+    const fits = (k, P) => k < sets.length && [...P].every((p) => sets[k].has(p));
+    for (const o of onsets) {
+      if (!fits(ci, o.pcs)) { for (let s2 = 1; s2 <= Math.min(3, sets.length - 1); s2++) { const j = (ci + s2) % sets.length; if (fits(j, o.pcs)) { ci = j; startM = o.mi; break; } } }
+      else if (ci + 1 < sets.length && chordList[ci + 1].sym === chordList[ci].sym && o.t === 0 && o.mi > startM) { ci++; startM = o.mi; }
+      res.set(`${o.mi}:${o.t}`, ci);
+    }
+    return res;
+  }
+  // which section, chords and key a staff shows
+  function staffSource(src) {
+    if (src[0] === "s") { const i = +src.slice(1), m = MEDLEY[i]; return { sec: NOTATION[`s${m.id - 1}`], chords: m.chords.map((c, n) => ({ sym: c, n })).filter((c) => c.sym !== "|"), bpm: m.bpm }; }
+    const k = +src.slice(1), lk = mdLinks()[k], o = mdOrder(), a = o[k], b = o[k + 1];
+    const chords = lk.chords.map((c, n) => ({ sym: c, n })), bpm = Math.round((lk.from + lk.to) / 2);
+    if (!lk.generated) return { sec: NOTATION[`l${MEDLEY[a].id - 1}`], chords, bpm };
+    // a new link: block chords from the synth voicings, in the next song's key
+    const per = Math.max(1, Math.round((lk.bars * 16) / chords.length)), tgt = NOTATION[`s${MEDLEY[b].id - 1}`];
+    const m = Array.from({ length: lk.bars }, () => ({ rh: [], lh: [] }));
+    chords.forEach((c, j) => { const t0 = j * per, mi = Math.floor(t0 / 16), t = t0 % 16, [bass, ...rh] = chordNotes(c.sym); m[mi].rh.push([t, Math.min(per, 16 - t), rh]); m[mi].lh.push([t, Math.min(per, 16 - t), [bass]]); });
+    return { sec: { sf: tgt.sf, mi: tgt.mi, reps: 1, m, generated: true }, chords, bpm };
+  }
+  const DUR = [[16, "w"], [12, "hd"], [8, "h"], [6, "qd"], [4, "q"], [3, "8d"], [2, "8"], [1, "16"]];
+  const pieces = (d) => { const out = []; while (d > 0) { const [v, n] = DUR.find(([v]) => v <= d); out.push([v, n]); d -= v; } return out; };
+  function drawStaff(box) {
+    if (!window.Vex || !NOTATION) { box.innerHTML = '<div class="st-off">Score drawing unavailable</div>'; return; }
+    const VF = Vex.Flow, src = box.dataset.src, S = staffSource(src), sec = S.sec; if (!sec) return;
+    const align = alignChords(sec, S.chords), ks = keySpec(sec);
+    const BW = Math.max(220, box.clientWidth); let W = BW;
+    // clef + key width
+    const probe = new VF.Stave(0, 0, 300).addClef("treble").addKeySignature(ks).addTimeSignature("4/4"), extraFirst = probe.getNoteStartX() - 0 + 4;
+    const probe2 = new VF.Stave(0, 0, 300).addClef("treble").addKeySignature(ks), extra = probe2.getNoteStartX() + 4;
+    // pack bars into lines by how busy each bar is (max 4 a line)
+    const need0 = (mm) => { const ev = Math.max(mm.rh.length, mm.lh.length, 1); return Math.max(96, 34 + 20 * ev); };
+    W = Math.max(BW, Math.min(560, extraFirst + Math.max(...sec.m.map(need0)) + 40)); // draw at a readable width, then scale to fit
+    const need = sec.m.map((mm) => { const ev = Math.max(mm.rh.length, mm.lh.length, 1), chords = new Set([...mm.rh, ...mm.lh].map((e) => e[0])).size; const labels = new Set([...mm.rh, ...mm.lh].map((e) => align.get(`${sec.m.indexOf(mm)}:${e[0]}`))).size; return Math.max(96, 34 + 20 * ev + 4 * chords + 26 * Math.max(0, labels - 1)); }), avail = W - 30, LINES = [];
+    let cur = [], used = extraFirst;
+    need.forEach((n, i) => { if (cur.length && (used + n > avail || cur.length === 4)) { LINES.push(cur); cur = []; used = extra; } cur.push(i); used += n; });
+    if (cur.length) LINES.push(cur);
+    const rows = LINES.length, SYS = 200;
+    box.innerHTML = ""; box.style.position = "relative";
+    const ren = new VF.Renderer(box, VF.Renderer.Backends.SVG); ren.resize(W, rows * SYS + 6); const ctx = ren.getContext();
+    ctx.setFont("Barlow Condensed", 12);
+    const boxes = [];
+    for (let r = 0; r < rows; r++) {
+      const idx = LINES[r], ms = idx.map((i) => sec.m[i]), y0 = r * SYS + 22;
+      const first = r === 0 ? extraFirst : extra, tot = idx.reduce((a, i) => a + need[i], 0), room = W - 26 - first;
+      let x = 18;
+      ms.forEach((mm, j) => {
+        const mi = idx[j], w = room * (need[mi] / tot) + (j === 0 ? first : 0);
+        const tr = new VF.Stave(x, y0, w), bs = new VF.Stave(x, y0 + 84, w);
+        if (j === 0) { tr.addClef("treble").addKeySignature(ks); bs.addClef("bass").addKeySignature(ks); if (r === 0) { tr.addTimeSignature("4/4"); bs.addTimeSignature("4/4"); } }
+        const lastPass = sec.tailStart != null ? sec.tailStart - 1 : sec.m.length - 1;
+        if (sec.reps > 1 && mi === 0) { tr.setBegBarType(VF.Barline.type.REPEAT_BEGIN); bs.setBegBarType(VF.Barline.type.REPEAT_BEGIN); }
+        if (sec.reps > 1 && mi === lastPass) { tr.setEndBarType(VF.Barline.type.REPEAT_END); bs.setEndBarType(VF.Barline.type.REPEAT_END); }
+        else if (mi === sec.m.length - 1) { tr.setEndBarType(VF.Barline.type.END); bs.setEndBarType(VF.Barline.type.END); }
+        tr.setContext(ctx).draw(); bs.setContext(ctx).draw();
+        if (j === 0) { for (const t of ["BRACE", "SINGLE_LEFT"]) new VF.StaveConnector(tr, bs).setType(VF.StaveConnector.type[t]).setContext(ctx).draw(); }
+        new VF.StaveConnector(tr, bs).setType(VF.StaveConnector.type.SINGLE_RIGHT).setContext(ctx).draw();
+        const mkVoice = (hand, clef) => {
+          const notes = [], ties = []; let cur = 0;
+          const rest = (d) => pieces(d).forEach(([, n]) => notes.push(new VF.StaveNote({ clef, keys: [clef === "treble" ? "b/4" : "d/3"], duration: n + "r" })));
+          for (const [t, d, ns] of mm[hand]) {
+            if (t > cur) rest(t - cur);
+            const ci = align.get(`${mi}:${t}`) ?? 0, cs = spellChord(S.chords[ci]?.sym ?? "C");
+            const keys = ns.map((n) => vfKey(n, cs[n % 12] ?? keySpell(sec, n % 12)));
+            let prev = null;
+            pieces(d).forEach(([, n], pi) => {
+              const note = new VF.StaveNote({ clef, keys, duration: n, auto_stem: true });
+              if (n.includes("d")) VF.Dot.buildAndAttach([note], { all: true });
+              if (pi === 0 && hand === "rh") note._ci = ci;
+              if (prev) ties.push(new VF.StaveTie({ first_note: prev, last_note: note, first_indices: keys.map((_, k) => k), last_indices: keys.map((_, k) => k) }));
+              notes.push(note); prev = note;
+            });
+            cur = t + d;
+          }
+          if (cur < 16) rest(16 - cur);
+          const v = new VF.Voice({ num_beats: 4, beat_value: 4 }).setMode(VF.Voice.Mode.SOFT).addTickables(notes);
+          return { v, notes, ties };
+        };
+        const R = mkVoice("rh", "treble"), L = mkVoice("lh", "bass");
+        // chord names above the first right-hand note of each chord
+        let lastCi = mi === 0 ? -1 : align.get(`${mi - 1}:` + Math.max(...sec.m[mi - 1].rh.map((e) => e[0]), ...sec.m[mi - 1].lh.map((e) => e[0])));
+        let lab = 0;
+        for (const n of R.notes) if (n._ci !== undefined && n._ci !== lastCi) {
+          const an = new VF.Annotation(S.chords[n._ci].sym).setFont("Barlow Condensed", 13, "bold").setVerticalJustification(VF.Annotation.VerticalJustify.TOP);
+          const stag = lab++ % 2 === 1 && new Set(mm.rh.map((e) => align.get(`${mi}:${e[0]}`))).size > 2;
+          an.setYShift?.(stag ? -24 : -11);
+          n.addModifier(an, 0); lastCi = n._ci; }
+        VF.Accidental.applyAccidentals([R.v], ks); VF.Accidental.applyAccidentals([L.v], ks);
+        const ns = Math.max(tr.getNoteStartX(), bs.getNoteStartX()); tr.setNoteStartX(ns); bs.setNoteStartX(ns);
+        const grp = (hand) => mm[hand].every((e) => e[1] === 2) ? [new VF.Fraction(4, 8)] : [new VF.Fraction(2, 8)];
+        const beamsR = VF.Beam.generateBeams(R.notes, { groups: grp("rh"), beam_rests: false }), beamsL = VF.Beam.generateBeams(L.notes, { groups: grp("lh"), beam_rests: false });
+        new VF.Formatter().joinVoices([R.v]).joinVoices([L.v]).format([R.v, L.v], tr.getNoteEndX() - ns - 12);
+        R.v.draw(ctx, tr); L.v.draw(ctx, bs);
+        [...beamsR, ...beamsL].forEach((b) => b.setContext(ctx).draw()); [...R.ties, ...L.ties].forEach((t) => t.setContext(ctx).draw());
+        boxes.push({ x, y: y0 - 4, w, h: 84 + 80 });
+        x += w;
+      });
+    }
+    const svg = box.querySelector("svg"), H = rows * SYS + 6, k = BW / W;
+    if (k < 1) { svg.setAttribute("viewBox", `0 0 ${W} ${H}`); svg.setAttribute("width", BW); svg.setAttribute("height", Math.round(H * k)); svg.style.width = BW + "px"; svg.style.height = Math.round(H * k) + "px"; }
+    const hl = document.createElement("div"); hl.className = "st-hl"; hl.hidden = true; box.appendChild(hl);
+    box._boxes = boxes.map((b) => ({ x: b.x * Math.min(1, k), y: b.y * Math.min(1, k), w: b.w * Math.min(1, k), h: b.h * Math.min(1, k) }));
+    if (sec.reps === 3) { const t = document.createElement("div"); t.className = "st-x"; t.textContent = "×3"; box.appendChild(t); }
+  }
+  function staffHL(src, mi) {
+    document.querySelectorAll(".st-hl").forEach((h) => (h.hidden = true));
+    const box = document.querySelector(`.md-staff[data-src="${src}"]`); if (!box?._boxes || mi == null) return;
+    const b = box._boxes[mi], h = box.querySelector(".st-hl"); if (!b || !h) return;
+    Object.assign(h.style, { left: b.x + "px", top: b.y + "px", width: b.w + "px", height: b.h + "px" }); h.hidden = false;
+  }
+  function drawStaffs() { document.querySelectorAll(".md-staff").forEach((b) => { try { drawStaff(b); } catch (err) { b.innerHTML = `<div class="st-off">Couldn't draw this score: ${esc(err.message)}</div>`; } }); }
+
+  // ---------- home: headline numbers and a card per tab
+  function renderHome() {
+    const pct = mdPct();
+    document.getElementById("ph-pct").innerHTML = `${pct}<small>%</small>`;
+    const ticks = load(), day = DAYS[todayIdx];
+    const todayDone = day.tasks.filter((_, j) => ticks[`t-${todayIdx}-${j}`]).length;
+    const weekTotal = DAYS.reduce((a, d) => a + d.tasks.length, 0), weekDone = Object.keys(ticks).length;
+    const ans = qLoad(), answered = ALL_QS.filter((q) => ans[q.qid] != null).length, right = ALL_QS.filter((q) => ans[q.qid] === q.a).length;
+    const nextUp = (() => { const o = mdOrder(), L = mdLinks(); for (let k = 0; k < o.length; k++) { if ((md.items[`s${SID(o[k])}`]?.status ?? 0) < 3) return `${k + 1}. ${MEDLEY[o[k]].t}`; if (L[k] && L[k].bars && (md.items[L[k].key]?.status ?? 0) < 3) return `Link ${L.slice(0, k + 1).filter((l) => l.bars).length}`; } return "Full run-through"; })();
+    const stat = (k, v, small, s2, c) => `<div class="ph-stat" style="--c:${c}"><div class="k">${k}</div><div class="v">${v}${small ? `<small>${small}</small>` : ""}</div><div class="s">${s2}</div></div>`;
+    document.getElementById("ph-stats").innerHTML = [
+      stat("Today’s practice", `${todayDone}/${day.tasks.length}`, "done", `${day.d} · ${day.theme.split(" · ")[1] ?? day.theme}`, "#ff6a1a"),
+      stat("This week", `${weekDone}/${weekTotal}`, "tasks", "Practice routine ticks", "#ffd23f"),
+      stat("Ear training", `${right}/${ALL_QS.length}`, "right", answered ? `${answered} answered` : "Quiz not started", "#3ddc84"),
+      stat("Medley next", nextUp.length > 14 ? nextUp.split(". ")[0] : nextUp, "", nextUp.length > 14 ? nextUp.split(". ")[1] : "First part not yet solid", "#b99bff"),
+    ].join("");
+    const CARDS = [
+      { t: "Lessons", h: "#lessons", c: "#ff6a1a", st: "20–23", sm: "4 lessons", d: "Key learnings from every lesson and Manu’s method in one view, with a tab of full notes for each lesson." },
+      { t: "Practice", h: "#routine", c: "#ffd23f", st: `${weekDone}/${weekTotal}`, sm: "this week", d: "About 30 minutes a day in five blocks, with tick-offs for every task.", meter: weekDone / weekTotal },
+      { t: "Takeaways", h: "#takeaways", c: "#4fd8ff", st: "Manu", sm: "by lesson", d: "What each lesson taught, the habits he keeps coming back to, and what they mean at the keys." },
+      { t: "Listening quiz", h: "#listening", c: "#3ddc84", st: `${right}/${ALL_QS.length}`, sm: "right", d: "20 songs to hear the pop progression, iii vs V, the 1–3–4–5 bassline and “5 of” chains.", meter: right / ALL_QS.length },
+      { t: "Medley", h: "#medley", c: "#b99bff", st: `${pct}%`, sm: "ready · 5:25", d: "Eleven intros and nine links: chords, tempos, the score, and your progress on each part.", meter: pct / 100 },
+    ];
+    document.getElementById("ph-grid").innerHTML = CARDS.map((c, i) => `<a class="ph-card" href="${c.h}" style="--c:${c.c}"><span class="no">${String(i + 1).padStart(2, "0")}</span><span class="t">${c.t}</span><span class="st">${c.st}<small>${c.sm}</small></span>${c.meter != null ? `<span class="ph-meter"><i style="width:${Math.round(c.meter * 100)}%"></i></span>` : ""}<span class="d">${c.d}</span><span class="go">Open →</span></a>`).join("");
+  }
+
+  // ---------- tabs: one view per tab, chosen by the URL hash
+  const views = [...document.querySelectorAll("main")].map((m) => m.id);
+  const LESSON_TABS = [["lessons", "Overview"], ["l20", "Lesson 20"], ["l21", "Lesson 21"], ["l22", "Lesson 22"], ["l23", "Lesson 23"]];
+  function show() {
+    const v = views.includes(location.hash.slice(1)) ? location.hash.slice(1) : views[0];
+    for (const id of views) document.getElementById(id).hidden = id !== v;
+    const top = /^l\d+$/.test(v) ? "lessons" : v;
+    document.querySelectorAll(".tabs a[data-view]").forEach((a) => {
+      if (a.dataset.view === top) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+    });
+    if (top === "lessons") {
+      const sw = document.querySelector(`#${v} .lsub`) ?? document.getElementById(v).insertAdjacentElement("afterbegin", Object.assign(document.createElement("nav"), { className: "hq-switch lsub", ariaLabel: "Lessons" }));
+      sw.innerHTML = LESSON_TABS.map(([h, l]) => `<a href="#${h}"${h === v ? ' aria-current="page"' : ""}>${l}</a>`).join("");
+    }
+    document.title = v === "home" ? "Piano HQ" : /^l\d+$/.test(v) ? `Lesson ${v.slice(1)} · Piano HQ` : `${document.querySelector(`.tabs a:not(.brand)[data-view="${v}"]`)?.textContent} · Piano HQ`;
+    if (v === "routine") renderRoutine();
+    if (v === "listening") renderQuiz();
+    if (v === "medley") renderMedley();
+    if (v === "home") renderHome();
+    scrollTo(0, 0);
+  }
+  renderOverview();
+  addEventListener("hashchange", show);
+  show();
+  mdFetch().then(() => { const v = location.hash.slice(1) || "home"; if (v === "medley") renderMedley(); if (v === "home" || !views.includes(v)) renderHome(); });
+</script>
+<script>if (location.protocol === "https:" && "serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+</body>
+</html>
