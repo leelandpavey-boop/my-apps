@@ -221,5 +221,6 @@ $('#panel').addEventListener('click', e => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden && playing) { stop(); render(); } });
 render();
+try { $('#back').hidden = !sessionStorage.getItem('from-my-apps'); } catch {}
 if (location.protocol === 'https:' && 'serviceWorker' in navigator) try { navigator.serviceWorker.register('sw.js').catch(() => {}); } catch {}
 }

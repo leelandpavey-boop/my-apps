@@ -5,4 +5,4 @@ Each app lives in its own folder. `index.html` is the front page that links to t
 |---|---|
 | [Numeral](numeral/) | Learn Roman numeral chords, patterns and tones |
 
-To add an app: put it in a new folder, then add a link in `index.html` and a row here.
+To add an app: put it in a new folder with an `icon-180.png`, add an entry to `apps.js`, and add a row here. Check with `node --test`.
