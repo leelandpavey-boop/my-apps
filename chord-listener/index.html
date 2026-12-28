@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-GB"><head><meta charset="utf-8">
+<title>Chord listener</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Chords">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#74112d,#2b0711);--deep:light-dark(#560a1f,#1a040a);--ink:#fff4f2;--soft:light-dark(#f3c9cf,#d9a8b1);--key:light-dark(#ffffff,#f3ebec);--kink:#210a11;--go:#25cdb6;--goink:#04231f;--line:light-dark(#a04a62,#5e2434)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Gabarito,ui-rounded,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+main{max-width:640px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
+#apps{display:inline-block;color:var(--soft);text-decoration:none;font-size:17px;line-height:44px;margin:-14px 0 0}#apps[hidden]{display:none}
+h1{font-size:34px;line-height:1.05;margin:0 0 14px}h2{font-size:22px;line-height:1.15;margin:0 0 4px}p{margin:0}
+button,select{font:inherit;color:inherit;touch-action:manipulation}button{border:0;background:none;cursor:pointer;min-height:44px}
+:focus-visible{outline:3px solid var(--go);outline-offset:3px}.soft{color:var(--soft)}.small{font-size:15px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body><main>
+<a id="apps" href="../" hidden>‹ My apps</a>
+<h1>Chord listener</h1>
+<style>
+.pick{display:grid;grid-template-columns:104px minmax(0,1fr);gap:10px;margin-bottom:12px}
+.pick label{display:block;font-size:15px;color:var(--soft)}
+select{display:block;width:100%;height:52px;margin-top:4px;padding:0 34px 0 14px;font-size:18px;font-weight:700;border:0;border-radius:5px 5px 13px 13px;color:var(--kink);appearance:none;-webkit-appearance:none;text-overflow:ellipsis;background:var(--key) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%23210a11' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 13px center}
+option,optgroup{color:#210a11;background:#fff}
+.stage{background:var(--deep);border-radius:16px;padding:12px}
+.kb{display:block;width:100%;height:auto;border-radius:0 0 8px 8px}
+.chords{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0 8px}
+.chords button{background:var(--bg);border-radius:10px;padding:6px 1px;line-height:1.15;font-size:18px;font-weight:700}
+.chords .long{font-size:15px}
+.chords small{display:block;font-weight:500;font-size:14px;color:var(--soft)}
+.chords [aria-pressed=true]{background:var(--go);color:var(--goink)}.chords [aria-pressed=true] small{color:inherit}
+#stay{min-height:2.9em}
+.main{display:block;width:100%;background:var(--go);color:var(--goink);font-weight:700;font-size:20px;border-radius:14px;padding:13px;margin:12px 0 20px}
+</style>
+<div class="pick"><label>Home chord<select id="home"></select></label><label>Chord pattern<select id="pat"></select></label></div>
+<div class="stage"><div id="kb"></div><div class="chords" id="chords"></div><p class="small soft" id="stay"></p></div>
+<button class="main" id="play">Play the pattern</button>
+<h2 id="name"></h2><p id="about"></p>
+<style>
+fieldset{border:0;padding:0;margin:16px 0 0;display:flex;gap:8px;align-items:center;flex-wrap:wrap}legend{padding:0 0 6px;color:var(--soft);font-size:15px}
+fieldset label{position:relative}fieldset input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;font-size:16px}
+fieldset span{display:grid;place-items:center;min-width:52px;height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--line)}
+fieldset :checked+span{background:var(--key);color:var(--kink);border-color:var(--key);font-weight:700}fieldset :focus-visible+span{outline:3px solid var(--go);outline-offset:2px}
+.tempo{display:block;margin-top:18px}.tempo div{display:flex;justify-content:space-between;font-size:15px;color:var(--soft)}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--go)}
+</style>
+<label class="tempo"><div><span>Speed</span><b id="bpmv"></b></div><input type="range" id="bpm" min="50" max="160" step="2"></label>
+<fieldset id="style"><legend>How it’s played</legend><label><input type="radio" name="st" id="st0" value="held"><span>Held</span></label><label><input type="radio" name="st" id="st1" value="beat"><span>On the beat</span></label><label><input type="radio" name="st" id="st2" value="broken"><span>Broken</span></label></fieldset>
+<fieldset id="len"><legend>Beats on each chord</legend><label><input type="radio" name="bt" id="bt2" value="2"><span>2</span></label><label><input type="radio" name="bt" id="bt4" value="4"><span>4</span></label></fieldset>
+</main>
+<script src="chords.js"></script><script src="app.js"></script><script>
+try { document.getElementById('apps').hidden = !sessionStorage.getItem('from-my-apps'); } catch {}
+if (location.protocol === 'https:' && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body></html>
