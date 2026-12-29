@@ -5252,12 +5252,10 @@ function ftDelta(T) {
     ? `<b>${Math.round(Math.abs(water) / Math.abs(dw) * 100)}% of the change was water</b>, and only ${Math.abs(fat).toFixed(2)} kg was fat.${za && zb ? ` Leg impedance rose from ${za} to ${zb} Ω, the signature of a drier body.` : ""} ${!b.ctx.rested ? "That fits a scan taken straight after a long run. Fat really is coming down, just slowly, which is what you want mid-block." : ""}`
     : Math.abs(dw) < 0.4 && Math.abs(fat) < 0.4
     ? `<b>Holding steady.</b> Weight is ${Math.abs(dw) < 0.05 ? "unchanged" : `${dw > 0 ? "up" : "down"} ${Math.abs(dw).toFixed(2)} kg`} and fat is ${fat >= 0 ? "up" : "down"} ${Math.abs(fat).toFixed(2)} kg, inside the scale's day-to-day wobble of about half a kilo. No fat has come off yet, so the trimming starts now: the gap to the glide path is in the 360 view below.`
-    : Math.abs(fat) < 0.4
-    ? `<b>Too small to call a fat change.</b> Weight is ${dw > 0 ? "up" : "down"} ${Math.abs(dw).toFixed(2)} kg, but fat moved only ${fat > 0 ? "+" : "−"}${Math.abs(fat).toFixed(2)} kg and water ${water > 0 ? "+" : "−"}${Math.abs(water).toFixed(2)} kg. That's inside the scale's day-to-day wobble of about half a kilo, so wait for the next rested scans to show a trend.`
     : (() => {
       const days = Math.max(1, (ftWhen(b.at) - ftWhen(a.at)) / DAY), perWk = (fat / days) * 7;
       const same = !a.ctx.rested && !b.ctx.rested && a.ctx.prev && b.ctx.prev ? `Both scans were taken within ${Math.ceil(Math.max(a.ctx.hrs, b.ctx.hrs) * 60 / 5) * 5} minutes of a ${Math.round(a.ctx.prev.distanceM / 1000)}–${Math.round(b.ctx.prev.distanceM / 1000)} km run, so they compare fairly with each other, though both read lighter than a rested scan. ` : "";
-      const head = `${same}${fat * dw > 0 && Math.abs(fat) > Math.abs(dw) / 2 ? "Most of the change was fat" : "Fat changed too"} (${fat > 0 ? "+" : "−"}${Math.abs(fat).toFixed(2)} kg)${Math.abs(water) < 0.3 ? ", with water steady" : `, alongside ${water > 0 ? "+" : "−"}${Math.abs(water).toFixed(2)} kg of water`}`;
+      const head = `${same}Most of the change was fat (${fat > 0 ? "+" : "−"}${Math.abs(fat).toFixed(2)} kg)${Math.abs(water) < 0.3 ? ", with water steady" : `, alongside ${water > 0 ? "+" : "−"}${Math.abs(water).toFixed(2)} kg of water`}`;
       return Math.abs(perWk) > 0.6
         ? `${head}. That's ${Math.abs(perWk).toFixed(1)} kg a week, more than a few hundred kcal a day can ${fat < 0 ? "remove" : "add"} (a kilo of fat is about 7,700 kcal), so treat part of it as the scale's wobble. <b>The direction is ${fat < 0 ? "right" : "wrong"} for Tokyo</b>: your next rested Monday scan will show how much is real.`
         : `${head}. That's real change${fat > 0 ? ", in the wrong direction for Tokyo" : ""}.`;
