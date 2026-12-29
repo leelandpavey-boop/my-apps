@@ -363,7 +363,7 @@ const EX = {
 };
 const SESS = {
   A: { name: "Heavy legs", c: "var(--orange)", when: "Quality-run day, after the run (ideally 3+ h later) · ~30 min", ex: { build: ["split", "rdl", "calfbent", "wall"], power: ["split", "rdl", "calfbent", "wall"] } },
-  B: { name: "Hips, core & feet", c: "var(--green)", when: "Easy or rest day, two days clear of A · ~25 min", ex: { build: ["step", "bridge", "side", "deadbug", "calfstraight", "wall"], power: ["pogo", "step", "bridge", "side", "calfstraight", "wall"] } },
+  B: { name: "Hips, core & feet", c: "var(--green)", when: "Tuesdays, after the run · ~25 min", ex: { build: ["step", "bridge", "side", "deadbug", "calfstraight", "wall"], power: ["pogo", "step", "bridge", "side", "calfstraight", "wall"] } },
   M: { name: "Maintenance", c: "var(--cyan)", when: "Once a week, early in the week · ~20 min · same weights, fewer sets", ex: { maint: ["split", "rdl", "calfbent", "side", "wall"] } },
   W: { name: "Race-week holds", c: "var(--yellow)", when: "Monday only, then just mobility · nothing in the last 4 days", ex: { race: ["wall"] } },
 };
@@ -394,7 +394,8 @@ function weekDays(mon) {
   return out;
 }
 
-// Rules: heavy legs on the quality day; no leg work the day before a key run; two days between A and B;
+// Rules: heavy legs on the quality day; hips & core (B) on Tuesday by choice, even before a Wednesday quality run
+// (if Tuesday is itself a key run: an easy/rest day two clear of A, not before a key run);
 // maintenance early in the week and not inside 10 days of the race; race week holds on Monday only.
 function place(days, phase) {
   const out = days.slice(0, 7).map(() => []);
@@ -412,9 +413,10 @@ function place(days, phase) {
       why = "No quality day, so furthest from the long run";
     }
     if (a) { out[a.i].push({ k: "A", why }); used.push(a.i); }
-    const b = pick(idx.filter(({ d, i }) => !key(d.cls) && !before(i) && (!a || Math.abs(i - a.i) >= 2))
+    const tue = !key(days[1].cls) && a?.i !== 1 ? { i: 1 } : null;
+    const b = tue ?? pick(idx.filter(({ d, i }) => !key(d.cls) && !before(i) && (!a || Math.abs(i - a.i) >= 2))
       .map(({ d, i }) => ({ i, s: (d.cls === "easy" ? 4 : 3) - (days[i - 1]?.cls === "long" ? 2 : 0) + (a ? Math.min(Math.abs(i - a.i), 3) * 0.3 : 0) })));
-    if (b) { out[b.i].push({ k: "B", why: "Two days clear of A, not before a key run" }); used.push(b.i); }
+    if (b) { out[b.i].push({ k: "B", why: tue ? "Your Tuesday hips and core session" : "Two days clear of A, not before a key run" }); used.push(b.i); }
   } else if (phase.freq === 1) {
     const m = pick(idx.filter(({ d, i }) => !key(d.cls) && !before(i) && d.date <= add(RACE, -10))
       .map(({ d, i }) => ({ i, s: (d.cls === "easy" ? 4 : 3) - (days[i - 1]?.cls === "long" ? 1.5 : 0) - i * 0.2 })));
@@ -474,7 +476,7 @@ function render() {
     stat("On your watch", logged28, "in 28 days", logged28 ? "Strength sessions logged" : "Log as Strength on the 965"),
   ].join("");
   const calls = {
-    build: `<b>Two short sessions a week until ${fmt("2027-01-17")}.</b> Heavy single-leg work on your quality day, and hips, core and feet on an easy day. Build your wall sits from 3 × 40 s to <b>5 × 45 s by mid-January</b>, then add weight. Heavy and few beats light and many.`,
+    build: `<b>Two short sessions a week until ${fmt("2027-01-17")}.</b> Heavy single-leg work on your quality day, and hips, core and feet on Tuesdays. Build your wall sits from 3 × 40 s to <b>5 × 45 s by mid-January</b>, then add weight. Heavy and few beats light and many.`,
     power: `<b>Two sessions a week, a little heavier, plus pogo hops</b> for spring. Wall sits now carry a weight on your thighs. This is the last block where strength can still build before the taper.`,
     maint: `<b>One maintenance session a week</b>: same weights, half the sets. You're keeping what you built, not building more. Last heavy session <b>${fmt(add(RACE, -10))}</b>.`,
     race: `<b>Race week: wall sits on Monday, then only mobility.</b> Nothing new, nothing heavy. Your legs should feel springy on Sunday.`,
@@ -558,7 +560,7 @@ function renderWeeks(t) {
       return `<div class="day${d.date === t ? " today" : ""}${d.date < t ? " past" : ""}"><div class="dn"><b>${fmt(d.date, { weekday: "short" }).toUpperCase()}</b><span>${fmt(d.date, { day: "numeric", month: "short" }).toUpperCase()}</span></div>${run}${why ? `<div class="why">${why}</div>` : ""}<div class="slots">${badges}</div></div>`;
     }).join("")}</div>`;
   };
-  $("#week-sub").textContent = "Strength goes after the run on the same day, never the day before your long run or a quality session";
+  $("#week-sub").textContent = "Strength goes after the run on the same day: hips and core on Tuesdays, heavy legs on your quality day, nothing heavy the day before a key run";
   $("#weeks-out").innerHTML = one(mon) + (add(mon, 7) <= add(lastMon, 7) ? one(add(mon, 7)) : "");
   $("#wk-prev").disabled = weekOff <= 0; $("#wk-next").disabled = mon >= lastMon;
   $("#wk-now").setAttribute("aria-pressed", weekOff === 0);
@@ -699,7 +701,7 @@ function renderMatrix() {
 function renderRules() {
   $("#rules").innerHTML = [
     ["Run first, lift second", "Heavy legs on the quality day, ideally 3+ hours after the run. Easy days stay truly easy."],
-    ["Never the day before a key run", "No leg strength the day before your long run or a quality session. Wall sits fit almost any day, but skip Saturdays."],
+    ["Nothing heavy before a key run", "No heavy legs the day before your long run or a quality session. Tuesday's hips and core session is the exception: keep it light if Wednesday is hard. Wall sits fit almost any day, but skip Saturdays."],
     ["Heavy and few", "6–8 slow reps where the last two are hard. Twenty easy reps build endurance you already get from running."],
     ["One change at a time", "Add reps, then sets, then weight. For wall sits: time first, then weight."],
     ["Knee pain rule", "Up to 3/10 during an exercise is OK if it settles by the next morning. If not, drop the load for a week."],
