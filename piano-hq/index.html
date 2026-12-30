@@ -368,6 +368,21 @@
   .ls-loop span{font-family:Anton,Impact,sans-serif;font-size:34px;color:var(--c);line-height:1}
   .ls-loop b{display:block;font-family:"Barlow Condensed",sans-serif;font-size:19px;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
   .ls-loop p{margin:4px 0 0;color:var(--text-secondary);font-size:15px}
+  .ls-next{display:grid;grid-template-columns:auto 1fr auto;gap:18px;align-items:center;border-left:8px solid #ff6a1a;background:rgba(255,106,26,.12);padding:14px 18px;margin:10px 0 14px}
+  .ls-next .dd{font-family:Anton,Impact,sans-serif;font-size:64px;line-height:.9;color:#ff6a1a;text-align:center}
+  .ls-next .dd small{display:block;font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:15px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-secondary);margin-top:6px}
+  .ls-next .k{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:#ffd23f}
+  .ls-next .t{font-family:Anton,Impact,sans-serif;font-size:30px;line-height:1.1;text-transform:uppercase}
+  .ls-next .in{font-family:Anton,Impact,sans-serif;font-size:30px;color:#ffd23f;text-align:right}
+  .ls-dates{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+  .ls-date{border-top:5px solid var(--c);background:rgba(255,255,255,.04);padding:10px 12px}
+  .ls-date.past{opacity:.7}
+  .ls-date.next{background:rgba(255,106,26,.16)}
+  .ls-date .k{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--c)}
+  .ls-date .d{font-family:Anton,Impact,sans-serif;font-size:25px;line-height:1.15}
+  .ls-date .h{color:var(--text-secondary);font-size:15px}
+  .ls-when{font-family:"Barlow Condensed",sans-serif;font-weight:700;font-size:15px;letter-spacing:.04em;color:#ffd23f}
+  @media (max-width:640px){.ls-next{grid-template-columns:auto 1fr}.ls-next .in{grid-column:1/-1;text-align:left;font-size:22px}.ls-next .t{font-size:24px}.ls-dates{grid-template-columns:1fr 1fr}}
   .ls-journey{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
   .ls-journey a{display:flex;flex-direction:column;text-decoration:none;color:inherit;background:rgba(255,255,255,.04);border-top:6px solid var(--c);padding:12px 14px;transition:transform .15s}
   .ls-journey a:hover{transform:translateY(-3px);background:rgba(255,255,255,.07)}
@@ -472,6 +487,13 @@
     </div>
 
     <div class="card">
+      <h2>Lesson dates</h2>
+      <div class="card-sub">From your diary · all times are UK time</div>
+      <div id="ls-next"></div>
+      <div class="ls-dates" id="ls-dates"></div>
+    </div>
+
+    <div class="card">
       <h2>Manu’s method in one loop</h2>
       <div class="card-sub">The overall teaching that runs through every lesson, with half your time kept for play</div>
       <div class="ls-loop">
@@ -486,10 +508,10 @@
       <h2>The journey so far</h2>
       <div class="card-sub">The key learnings from each lesson · open one for the full notes</div>
       <div class="ls-journey">
-        <a href="#l20" style="--c:#ff6a1a"><span class="n">20</span><b>Rule of halves</b><ul><li>50% practice, 50% play (half playing, half tinkering)</li><li>Play without looking, sing along: hear the shape</li><li>Next 10 sessions: Manu arranges, then you do</li><li>Great Gig in the Sky: A–B–A, 2–5 in F</li></ul><span class="go">Lesson 20 →</span></a>
-        <a href="#l21" style="--c:#4fd8ff"><span class="n">21</span><b>The memory muscle</b><ul><li>1–5–6–4: depth, variation, one change at a time</li><li>Find the shared note: D is 5 of chord 1 and 1 of chord 5</li><li>The melody is already there: 1 → 7 of the key</li><li>Next: 1–6–4–5 · Teenage Kicks · Let It Be in D</li></ul><span class="go">Lesson 21 →</span></a>
-        <a href="#l22" style="--c:#3ddc84"><span class="n">22</span><b>Pattern spotting &amp; Let It Be</b><ul><li>Your crossover form: transpose, borrow, train the ear</li><li>Link the feel of a move to its sound, in new keys</li><li>Melody, harmony, bass: harmony can be implied</li><li>Performance is the challenge: combine in pairs</li></ul><span class="go">Lesson 22 →</span></a>
-        <a href="#l23" style="--c:#b99bff"><span class="n">23</span><b>Comparing progressions</b><ul><li>Same 1–3–4–5 bass: I<sub>b</sub> in one song, iii in another</li><li>iii is a cousin of V: both hold note 7</li><li>Add I–iii–vi–IV into rotation</li><li>“5 of” chains: D7 → Gm7 → C7 → Fmaj7</li></ul><span class="go">Lesson 23 →</span></a>
+        <a href="#l20" style="--c:#ff6a1a"><span class="n">20</span><span class="ls-when" data-lesson="20"></span><b>Rule of halves</b><ul><li>50% practice, 50% play (half playing, half tinkering)</li><li>Play without looking, sing along: hear the shape</li><li>Next 10 sessions: Manu arranges, then you do</li><li>Great Gig in the Sky: A–B–A, 2–5 in F</li></ul><span class="go">Lesson 20 →</span></a>
+        <a href="#l21" style="--c:#4fd8ff"><span class="n">21</span><span class="ls-when" data-lesson="21"></span><b>The memory muscle</b><ul><li>1–5–6–4: depth, variation, one change at a time</li><li>Find the shared note: D is 5 of chord 1 and 1 of chord 5</li><li>The melody is already there: 1 → 7 of the key</li><li>Next: 1–6–4–5 · Teenage Kicks · Let It Be in D</li></ul><span class="go">Lesson 21 →</span></a>
+        <a href="#l22" style="--c:#3ddc84"><span class="n">22</span><span class="ls-when" data-lesson="22"></span><b>Pattern spotting &amp; Let It Be</b><ul><li>Your crossover form: transpose, borrow, train the ear</li><li>Link the feel of a move to its sound, in new keys</li><li>Melody, harmony, bass: harmony can be implied</li><li>Performance is the challenge: combine in pairs</li></ul><span class="go">Lesson 22 →</span></a>
+        <a href="#l23" style="--c:#b99bff"><span class="n">23</span><span class="ls-when" data-lesson="23"></span><b>Comparing progressions</b><ul><li>Same 1–3–4–5 bass: I<sub>b</sub> in one song, iii in another</li><li>iii is a cousin of V: both hold note 7</li><li>Add I–iii–vi–IV into rotation</li><li>“5 of” chains: D7 → Gm7 → C7 → Fmaj7</li></ul><span class="go">Lesson 23 →</span></a>
       </div>
     </div>
 
@@ -531,7 +553,7 @@
     </div>
   </main>
 <main id="l20" hidden>
-<section class="ls-hero" style="--c:#ff6a1a"><div class="ls-num"><small>Lesson</small>20</div><div><h1>Rule of halves</h1><div class="sub">Practice overview, the next ten sessions, repertoire, and Great Gig in the Sky</div><div class="ls-chips"><span class="chip accent">50/50 practice and play</span><span class="chip accent">Play without looking</span><span class="chip accent">Great Gig in the Sky: A–B–A</span></div></div></section>
+<section class="ls-hero" style="--c:#ff6a1a"><div class="ls-num"><small>Lesson</small>20</div><div><h1>Rule of halves</h1><div class="ls-when" data-lesson="20"></div><div class="sub">Practice overview, the next ten sessions, repertoire, and Great Gig in the Sky</div><div class="ls-chips"><span class="chip accent">50/50 practice and play</span><span class="chip accent">Play without looking</span><span class="chip accent">Great Gig in the Sky: A–B–A</span></div></div></section>
 <div class="card">
   <h2>The rule of halves</h2>
   <div class="card-sub">How Manu wants your piano time split</div>
@@ -591,7 +613,7 @@
 </div>
 </main>
 <main id="l21" hidden>
-<section class="ls-hero" style="--c:#4fd8ff"><div class="ls-num"><small>Lesson</small>21</div><div><h1>The memory muscle</h1><div class="sub">Chord practice on 1–5–6–4: depth, variation, and moving one change at a time</div><div class="ls-chips"><span class="chip accent">1–5–6–4</span><span class="chip accent">Shared notes</span><span class="chip accent">1–6–4–5 next</span></div></div></section>
+<section class="ls-hero" style="--c:#4fd8ff"><div class="ls-num"><small>Lesson</small>21</div><div><h1>The memory muscle</h1><div class="ls-when" data-lesson="21"></div><div class="sub">Chord practice on 1–5–6–4: depth, variation, and moving one change at a time</div><div class="ls-chips"><span class="chip accent">1–5–6–4</span><span class="chip accent">Shared notes</span><span class="chip accent">1–6–4–5 next</span></div></div></section>
 <div class="ls-mission"><small>Mission statement</small>“Not muscle memory, but the memory muscle.”<span>Know <i>why</i> each finger goes where it goes, so it works in any key.</span></div>
 <div class="grid3">
   <div class="card ls-pillar" style="--c:#ff6a1a"><div class="k">01</div><h3>Finding depth</h3><ul class="tight">
@@ -637,7 +659,7 @@
 </div>
 </main>
 <main id="l22" hidden>
-<section class="ls-hero" style="--c:#3ddc84"><div class="ls-num"><small>Lesson</small>22</div><div><h1>Pattern spotting, and arranging Let It Be</h1><div class="sub">Why your crossover form matters, what’s next, and the three ingredients of an arrangement</div><div class="ls-chips"><span class="chip accent">Crossovers</span><span class="chip accent">Melody · harmony · bass</span><span class="chip accent">Combine in pairs</span></div></div></section>
+<section class="ls-hero" style="--c:#3ddc84"><div class="ls-num"><small>Lesson</small>22</div><div><h1>Pattern spotting, and arranging Let It Be</h1><div class="ls-when" data-lesson="22"></div><div class="sub">Why your crossover form matters, what’s next, and the three ingredients of an arrangement</div><div class="ls-chips"><span class="chip accent">Crossovers</span><span class="chip accent">Melody · harmony · bass</span><span class="chip accent">Combine in pairs</span></div></div></section>
 <div class="card">
   <h2>Your crossover form</h2>
   <div class="card-sub">Manu: “Great job forming your own form for recognising crossovers.” Why it pays off:</div>
@@ -682,7 +704,7 @@
 </div>
 </main>
 <main id="l23" hidden>
-<section class="ls-hero" style="--c:#b99bff"><div class="ls-num"><small>Lesson</small>23</div><div><h1>Comparing chord progressions</h1><div class="sub">Same bassline, different chords · iii as a cousin of V · “5 of” dominant chains</div><div class="ls-chips"><span class="chip accent">1–3–4–5 bassline</span><span class="chip accent">I–iii–vi–IV</span><span class="chip accent">D7 → Gm7 → C7 → Fmaj7</span></div></div></section>
+<section class="ls-hero" style="--c:#b99bff"><div class="ls-num"><small>Lesson</small>23</div><div><h1>Comparing chord progressions</h1><div class="ls-when" data-lesson="23"></div><div class="sub">Same bassline, different chords · iii as a cousin of V · “5 of” dominant chains</div><div class="ls-chips"><span class="chip accent">1–3–4–5 bassline</span><span class="chip accent">I–iii–vi–IV</span><span class="chip accent">D7 → Gm7 → C7 → Fmaj7</span></div></div></section>
 <div class="card">
   <h2>Same bassline, different chord</h2>
   <div class="card-sub">Both songs walk the bass 1–3–4–5. The “3” is a different chord in each</div>
@@ -1068,7 +1090,41 @@
   }
   document.getElementById("rt-reset").addEventListener("click", () => { save({}); renderRoutine(); });
 
+  // ---------- lesson dates, from the diary ("Block P" entries; lesson 20 from its reminder email). UK time, with the UTC offset.
+  // n = lesson number; left out after the February gap, where the diary may be one lesson short of the 10-lesson course
+  const LESSON_DATES = [
+    { n: 20, at: "2026-01-21T13:00+00:00" },
+    { label: "Discovery session", at: "2026-09-17T12:30+01:00", mins: 75 },
+    { n: 21, at: "2026-11-20T10:00+00:00" },
+    { n: 22, at: "2026-11-27T11:00+00:00" },
+    { n: 23, at: "2026-12-11T15:00+00:00" },
+    { n: 24, at: "2027-01-08T16:00+00:00" },
+    { n: 25, at: "2027-01-22T17:00+00:00" },
+    { n: 26, at: "2027-02-05T17:00+00:00" },
+    { at: "2027-04-02T17:00+01:00" },
+    { at: "2027-04-16T17:00+01:00" },
+    { at: "2027-04-30T17:00+01:00" },
+  ].map((l) => { const start = new Date(l.at); return { ...l, start, end: new Date(+start + (l.mins ?? 60) * 6e4), name: l.label ?? (l.n ? `Lesson ${l.n}` : "Lesson") }; });
+  const ukFmt = (d, o) => new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", ...o }).format(d);
+  const lsTime = (l) => [l.start, l.end].map((d) => ukFmt(d, { hour: "2-digit", minute: "2-digit" })).join("–");
+  const lsDay = (l, o) => ukFmt(l.start, { weekday: "short", day: "numeric", month: "short", ...o });
+  const nextLesson = () => LESSON_DATES.find((l) => l.end > Date.now());
+  const lsCountdown = (l) => {
+    const day = (d) => Date.parse(ukFmt(d, { year: "numeric", month: "2-digit", day: "2-digit" }).split("/").reverse().join("-"));
+    const n = Math.round((day(l.start) - day(new Date())) / 864e5);
+    return n <= 0 ? "Today" : n === 1 ? "Tomorrow" : `In ${n} days`;
+  };
+  function renderLessonDates() {
+    const next = nextLesson(), C = ["#ff6a1a", "#4fd8ff", "#3ddc84", "#b99bff"];
+    document.getElementById("ls-next").innerHTML = next
+      ? `<div class="ls-next"><div class="dd">${ukFmt(next.start, { day: "numeric" })}<small>${ukFmt(next.start, { month: "short" })}</small></div><div><div class="k">Next up · ${next.name}</div><div class="t">${ukFmt(next.start, { weekday: "long" })} ${lsTime(next)}</div></div><div class="in">${lsCountdown(next)}</div></div>`
+      : `<p class="muted">No more lessons booked.</p>`;
+    document.getElementById("ls-dates").innerHTML = LESSON_DATES.map((l) => `<div class="ls-date${l === next ? " next" : l.end <= Date.now() ? " past" : ""}" style="--c:${l.n ? C[(l.n - 20) % 4] : "#ffd23f"}"><div class="k">${l.name}${l.end <= Date.now() ? " · done" : ""}</div><div class="d">${lsDay(l)}</div><div class="h">${ukFmt(l.start, { year: "numeric" })} · ${lsTime(l)}</div></div>`).join("");
+    document.querySelectorAll("[data-lesson]").forEach((el) => { const l = LESSON_DATES.find((x) => x.n === +el.dataset.lesson); el.textContent = `${lsDay(l, { year: "numeric" })} · ${lsTime(l)}`; });
+  }
+
   function renderOverview() {
+    renderLessonDates();
     const day = DAYS[todayIdx];
     document.getElementById("ov-day").textContent = `${day.d}: ${day.theme.split(" · ")[1] ?? day.theme}`;
     document.getElementById("ov-theme").textContent = day.theme.split(" · ")[0] + " · about 30 minutes";
@@ -1714,7 +1770,7 @@
       stat("Medley next", nextUp.length > 14 ? nextUp.split(". ")[0] : nextUp, "", nextUp.length > 14 ? nextUp.split(". ")[1] : "First part not yet solid", "#b99bff"),
     ].join("");
     const CARDS = [
-      { t: "Lessons", h: "#lessons", c: "#ff6a1a", st: "20–23", sm: "4 lessons", d: "Key learnings from every lesson and Manu’s method in one view, with a tab of full notes for each lesson." },
+      { t: "Lessons", h: "#lessons", c: "#ff6a1a", st: "20–23", sm: "4 lessons", d: (nextLesson() ? `<b>Next: ${lsDay(nextLesson())}, ${lsTime(nextLesson())}.</b> ` : "") + "Key learnings from every lesson and Manu’s method in one view, with a tab of full notes for each lesson." },
       { t: "Practice", h: "#routine", c: "#ffd23f", st: `${weekDone}/${weekTotal}`, sm: "this week", d: "About 30 minutes a day in five blocks, with tick-offs for every task.", meter: weekDone / weekTotal },
       { t: "Takeaways", h: "#takeaways", c: "#4fd8ff", st: "Manu", sm: "by lesson", d: "What each lesson taught, the habits he keeps coming back to, and what they mean at the keys." },
       { t: "Listening quiz", h: "#listening", c: "#3ddc84", st: `${right}/${ALL_QS.length}`, sm: "right", d: "20 songs to hear the pop progression, iii vs V, the 1–3–4–5 bassline and “5 of” chains.", meter: right / ALL_QS.length },
@@ -1742,6 +1798,7 @@
     if (v === "listening") renderQuiz();
     if (v === "medley") renderMedley();
     if (v === "home") renderHome();
+    if (top === "lessons") renderLessonDates();
     scrollTo(0, 0);
   }
   renderOverview();
