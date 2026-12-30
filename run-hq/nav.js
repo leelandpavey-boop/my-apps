@@ -10,6 +10,7 @@
     { label: "Fitness", href: "./#fitness", views: ["fitness"] },
     { label: "Form & HR", href: "./#form", views: ["form", "hr"] },
     { label: "History", href: "./#marathons", views: ["marathons", "review"] },
+    { label: "HR vs builds", href: "heart.html", page: "heart.html" },
     { label: "Plan check", href: "private.html", page: "private.html" },
   ];
   window.HQ_NAV = NAV;

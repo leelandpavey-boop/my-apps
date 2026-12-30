@@ -50,6 +50,7 @@
         return reply(all[id] ?? { id, splits: null, splitsError: "Not in the web copy", pwhr: null });
       }
       case "pwhr": return reply((await load("pwhr")) ?? { runs: [] });
+      case "hr-builds": { const b = await load("hr-builds"); return b ? reply(b) : reply({ error: "Not in the web copy yet" }, 404); }
       case "race-review": return reply((await load("race-review")) ?? { races: [] });
       case "plan": return reply(await load("plan"));
       case "strength": return reply((await load("strength")) ?? { activities: [] });
